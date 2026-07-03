@@ -14,6 +14,7 @@ final class SystemDetailBuilder
     public function enrich(System $system): System
     {
         $system->loadMissing([
+            'blueprint.project',
             'progress',
             'outgoingDependencies.targetSystem',
             'incomingDependencies.sourceSystem',
@@ -37,8 +38,16 @@ final class SystemDetailBuilder
             ->values()
             ->all();
 
+        $neighborIds = collect($dependencies)
+            ->pluck('id')
+            ->merge(collect($related)->pluck('id'))
+            ->unique()
+            ->values()
+            ->all();
+
         $system->setAttribute('dependencyItems', $dependencies);
         $system->setAttribute('relatedItems', $related);
+        $system->setAttribute('neighborIds', $neighborIds);
 
         return $system;
     }

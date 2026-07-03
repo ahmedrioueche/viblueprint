@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Blueprint\Actions\ResolveProjectGraphAction;
 use App\Domain\Project\Actions\CreateProjectAction;
 use App\Domain\Project\Actions\DeleteProjectAction;
 use App\Domain\Project\Actions\UpdateProjectAction;
@@ -14,9 +15,11 @@ use App\Domain\Project\Enums\FrontendStack;
 use App\Domain\Project\Models\Project;
 use App\Domain\Project\Queries\ProjectQuery;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Blueprint\GetBlueprintGraphRequest;
 use App\Http\Requests\Project\ListProjectsRequest;
 use App\Http\Requests\Project\StoreProjectRequest;
 use App\Http\Requests\Project\UpdateProjectRequest;
+use App\Http\Resources\ArchitectureGraphResource;
 use App\Http\Resources\ProjectCollection;
 use App\Http\Resources\ProjectResource;
 use App\Support\StackFeatureNormalizer;
@@ -71,6 +74,23 @@ final class ProjectController extends Controller
         $deleteProject($project);
 
         return response()->noContent();
+    }
+
+    public function graph(
+        GetBlueprintGraphRequest $request,
+        Project $project,
+        ResolveProjectGraphAction $resolveProjectGraph,
+    ): JsonResponse {
+        $this->authorize('view', $project);
+
+        $graph = $resolveProjectGraph(
+            $request->user(),
+            $project,
+            $request->categoryFilter(),
+            $request->progressFilter(),
+        );
+
+        return (new ArchitectureGraphResource($graph))->response();
     }
 
     private function projectDataFromRequest(StoreProjectRequest|UpdateProjectRequest $request): ProjectData

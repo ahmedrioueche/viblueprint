@@ -815,6 +815,18 @@ When an endpoint ships:
 
 **Exit criteria:** New user completes onboarding step-by-step; finishing creates an active project and queues blueprint generation.
 
+### Phase 8 — Architecture Graph (exploration)
+
+- [x] `config/graph.php` + `GraphViewBuilder` for canvas-ready payloads
+- [x] `GET /api/v1/blueprints/{blueprint}/graph` with `nodes`, `edges`, `meta.bounds`
+- [x] `GET /api/v1/projects/{project}/graph` entry point (latest completed / generating / failed)
+- [x] Graph filters: `category`, `progress`
+- [x] System detail enriched with `projectId`, `blueprintId`, `version`, `neighborIds`
+- [x] Edge `id` on dependency resources
+- [x] Feature tests for graph states and authorization
+
+**Exit criteria:** SPA can open a project graph, render nodes/edges, click through to system detail, and handle generating/failed/missing states.
+
 ---
 
 ## 14. Testing Strategy

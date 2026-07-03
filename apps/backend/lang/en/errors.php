@@ -20,5 +20,7 @@ return [
     'onboarding_already_completed' => 'Onboarding has already been completed.',
     'onboarding_not_ready' => 'Onboarding cannot be completed until all required project details are provided.',
     'invalid_onboarding_step' => 'The selected onboarding step cannot be saved via this endpoint.',
+    'blueprint_not_ready' => 'The blueprint is still being generated.',
+    'project_graph_not_found' => 'No architecture graph exists for this project yet.',
 
 ];

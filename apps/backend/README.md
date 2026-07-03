@@ -105,6 +105,7 @@ Base URL: `/api/v1`
 | GET | `/projects` | List user's projects (filter, sort, pagination) |
 | POST | `/projects` | Create project |
 | GET | `/projects/{id}` | Project detail |
+| GET | `/projects/{id}/graph` | Architecture graph (latest blueprint) |
 | PUT | `/projects/{id}` | Update project |
 | DELETE | `/projects/{id}` | Soft delete project |
 
@@ -115,13 +116,14 @@ Base URL: `/api/v1`
 | GET | `/projects/{id}/blueprints` | List blueprint versions |
 | POST | `/projects/{id}/blueprints` | Generate blueprint (`202`) |
 | GET | `/blueprints/{id}` | Blueprint with systems graph |
+| GET | `/blueprints/{id}/graph` | Canvas-optimized graph (`nodes`, `edges`, `meta`) |
 | GET | `/blueprints/{id}/status` | Poll generation status |
 
 ### Systems
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/systems/{id}` | System learning content |
+| GET | `/systems/{id}` | System learning content (includes `neighborIds`) |
 | PATCH | `/systems/{id}/progress` | Update implementation progress |
 
 ### Prompts

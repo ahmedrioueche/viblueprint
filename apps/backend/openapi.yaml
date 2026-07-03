@@ -42,6 +42,9 @@ paths:
       summary: Update project
     delete:
       summary: Delete project
+  /projects/{id}/graph:
+    get:
+      summary: Project architecture graph (latest blueprint)
   /projects/{id}/blueprints:
     get:
       summary: List blueprint versions
@@ -50,6 +53,9 @@ paths:
   /blueprints/{id}:
     get:
       summary: Blueprint graph
+  /blueprints/{id}/graph:
+    get:
+      summary: Canvas-optimized architecture graph
   /blueprints/{id}/status:
     get:
       summary: Blueprint generation status

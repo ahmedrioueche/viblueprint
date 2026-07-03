@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Blueprint\Services;
 
-use App\Domain\Blueprint\Enums\SystemCategory;
 use App\Domain\Blueprint\Models\Blueprint;
 use App\Domain\Blueprint\Models\System;
 
@@ -49,25 +48,23 @@ final class SystemGraphBuilder
      */
     public function assignPositions(array $systemDefinitions): array
     {
-        $categoryColumns = [
-            SystemCategory::Frontend->value => 80,
-            SystemCategory::Backend->value => 320,
-            SystemCategory::Database->value => 560,
-            SystemCategory::Infrastructure->value => 440,
-        ];
+        $categoryColumns = config('graph.category_columns', []);
+        $rowStartY = (int) config('graph.row_start_y', 80);
+        $rowHeight = (int) config('graph.row_height', 120);
+        $defaultColumnX = (int) config('graph.default_column_x', 320);
 
         $categoryCounts = [];
 
         $positions = [];
 
-        foreach ($systemDefinitions as $index => $definition) {
+        foreach ($systemDefinitions as $definition) {
             $category = $definition['category'];
             $row = $categoryCounts[$category] ?? 0;
             $categoryCounts[$category] = $row + 1;
 
             $positions[$definition['slug']] = [
-                'x' => (float) ($categoryColumns[$category] ?? 320),
-                'y' => (float) (80 + ($row * 120)),
+                'x' => (float) ($categoryColumns[$category] ?? $defaultColumnX),
+                'y' => (float) ($rowStartY + ($row * $rowHeight)),
             ];
         }
 

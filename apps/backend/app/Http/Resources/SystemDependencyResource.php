@@ -14,6 +14,7 @@ final class SystemDependencyResource extends ApiResource
     public function toArray(Request $request): array
     {
         return [
+            'id' => $this->id,
             'sourceSystemId' => $this->source_system_id,
             'targetSystemId' => $this->target_system_id,
             'relationshipType' => $this->relationship_type->value,

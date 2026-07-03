@@ -40,12 +40,17 @@ Route::middleware(['auth:sanctum', 'verified.when.enabled'])->group(function ():
 
     Route::get('stacks', StackController::class)->name('stacks.index');
 
-    Route::apiResource('projects', ProjectController::class);
-
+    Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
+    Route::post('projects', [ProjectController::class, 'store'])->name('projects.store');
+    Route::get('projects/{project}/graph', [ProjectController::class, 'graph'])->name('projects.graph');
     Route::get('projects/{project}/blueprints', [BlueprintController::class, 'index'])->name('projects.blueprints.index');
     Route::post('projects/{project}/blueprints', [BlueprintController::class, 'store'])->name('projects.blueprints.store');
+    Route::get('projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
+    Route::put('projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
+    Route::delete('projects/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
 
     Route::get('blueprints/{blueprint}', [BlueprintController::class, 'show'])->name('blueprints.show');
+    Route::get('blueprints/{blueprint}/graph', [BlueprintController::class, 'graph'])->name('blueprints.graph');
     Route::get('blueprints/{blueprint}/status', [BlueprintController::class, 'status'])->name('blueprints.status');
 
     Route::get('systems/{system}', [SystemController::class, 'show'])->name('systems.show');

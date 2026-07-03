@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Blueprint\Actions\RequestBlueprintGenerationAction;
+use App\Domain\Blueprint\Enums\BlueprintStatus;
+use App\Domain\Blueprint\Exceptions\BlueprintNotReadyException;
 use App\Domain\Blueprint\Models\Blueprint;
+use App\Domain\Blueprint\Services\GraphViewBuilder;
 use App\Domain\Project\Models\Project;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Blueprint\GetBlueprintGraphRequest;
+use App\Http\Resources\ArchitectureGraphResource;
 use App\Http\Resources\BlueprintDetailResource;
 use App\Http\Resources\BlueprintStatusResource;
 use Illuminate\Http\JsonResponse;
@@ -56,5 +61,26 @@ final class BlueprintController extends Controller
         $this->authorize('view', $blueprint);
 
         return (new BlueprintStatusResource($blueprint))->response();
+    }
+
+    public function graph(
+        GetBlueprintGraphRequest $request,
+        Blueprint $blueprint,
+        GraphViewBuilder $graphViewBuilder,
+    ): JsonResponse {
+        $this->authorize('view', $blueprint);
+
+        if (in_array($blueprint->status, [BlueprintStatus::Pending, BlueprintStatus::Processing], true)) {
+            throw new BlueprintNotReadyException(__('errors.blueprint_not_ready'));
+        }
+
+        $graph = $graphViewBuilder->build(
+            $blueprint,
+            $request->user()->id,
+            $request->categoryFilter(),
+            $request->progressFilter(),
+        );
+
+        return (new ArchitectureGraphResource($graph))->response();
     }
 }

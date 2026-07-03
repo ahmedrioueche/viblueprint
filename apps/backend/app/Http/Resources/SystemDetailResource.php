@@ -15,6 +15,9 @@ final class SystemDetailResource extends ApiResource
     {
         return [
             'id' => $this->id,
+            'projectId' => $this->blueprint->project_id,
+            'blueprintId' => $this->blueprint_id,
+            'version' => $this->blueprint->version,
             'slug' => $this->slug,
             'name' => $this->name,
             'category' => $this->category->value,
@@ -29,6 +32,7 @@ final class SystemDetailResource extends ApiResource
             ],
             'dependencies' => $this->resource->getAttribute('dependencyItems') ?? [],
             'relatedSystems' => $this->resource->getAttribute('relatedItems') ?? [],
+            'neighborIds' => $this->resource->getAttribute('neighborIds') ?? [],
             'progress' => [
                 'status' => $this->progress?->status?->value ?? 'not_started',
                 'notes' => $this->progress?->notes,

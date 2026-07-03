@@ -38,6 +38,14 @@ class BlueprintFactory extends Factory
         ]);
     }
 
+    public function pending(): static
+    {
+        return $this->state(fn (): array => [
+            'status' => BlueprintStatus::Pending,
+            'generated_at' => null,
+        ]);
+    }
+
     public function failed(): static
     {
         return $this->state(fn (): array => [

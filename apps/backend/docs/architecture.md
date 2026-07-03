@@ -6,8 +6,8 @@
 |--------|----------------|
 | `User` | Registration, login, email verification |
 | `Onboarding` | First-run wizard, draft project, stack catalog |
-| `Project` | Project CRUD, stack selection |
-| `Blueprint` | Architecture generation, systems graph |
+| `Project` | Project CRUD, stack selection, project graph entry point |
+| `Blueprint` | Architecture generation, systems graph, graph exploration API |
 | `Progress` | Per-system implementation tracking |
 | `Prompt` | AI implementation prompt generation |
 
@@ -22,6 +22,14 @@
 5. Client polls `GET /api/v1/blueprints/{id}/status`
 
 Draft projects are excluded from `GET /api/v1/projects`. Additional projects use `POST /api/v1/projects` directly.
+
+### Architecture graph (exploration)
+
+1. `GET /api/v1/projects/{id}/graph` resolves the latest completed blueprint (or `generating` / `failed` states)
+2. `GET /api/v1/blueprints/{id}/graph` returns canvas-ready `nodes`, `edges`, and layout `meta`
+3. Optional filters: `?category=backend`, `?progress=completed`
+4. `GET /api/v1/systems/{id}` opens the node detail panel (`projectId`, `blueprintId`, `neighborIds`)
+5. `PATCH /api/v1/systems/{id}/progress` and prompt endpoints complete the exploration loop
 
 ### Blueprint generation
 
