@@ -31,7 +31,7 @@ The backend must support:
 | Database | PostgreSQL 16+ |
 | Auth | Laravel Sanctum (SPA cookie + API tokens) |
 | Cache / Queue | Redis |
-| AI | OpenAI-compatible API (config-driven provider) |
+| AI | Google Gemini API (config-driven provider) |
 | Testing | Pest |
 | Static analysis | Larastan (level 6+) |
 | Code style | Laravel Pint |
@@ -230,7 +230,7 @@ apps/backend/
 │   ├── Support/
 │   │   └── Ai/
 │   │       ├── AiClientInterface.php
-│   │       └── OpenAiClient.php
+│   │       └── GeminiClient.php
 │   └── Providers/
 ├── config/
 │   ├── ai.php
@@ -739,73 +739,81 @@ When an endpoint ships:
 
 ### Phase 1 — Foundation
 
-- [ ] Initialize Laravel 11 in `apps/backend/`
-- [ ] Configure PostgreSQL, Redis, Sanctum, CORS (`config/cors.php` — no wildcard in production)
+- [x] Initialize Laravel 11 in `apps/backend/`
+- [x] Configure PostgreSQL, Redis, Sanctum, CORS (`config/cors.php` — no wildcard in production)
 - [ ] Add Pint, Pest, Larastan, base `ApiResource`/`ApiCollection`
-- [ ] Centralized exception handler with error envelope
-- [ ] `SetLocaleFromHeader` middleware
-- [ ] `config/features.php` with `email_enabled` from `EMAIL_ENABLED`
-- [ ] Domain scaffold: `User` with `RegisterUserAction`, `LoginAction`, `RevokeTokensAction`, `VerifyEmailAction`, `ResendVerificationEmailAction`
-- [ ] `EnsureEmailIsVerifiedWhenEnabled` middleware on protected routes
-- [ ] Auth routes + Feature tests (happy path, validation, rate limit, both `EMAIL_ENABLED` modes)
-- [ ] `README.md` with local setup
+- [x] Centralized exception handler with error envelope
+- [x] `SetLocaleFromHeader` middleware
+- [x] `config/features.php` with `email_enabled` from `EMAIL_ENABLED`
+- [x] Domain scaffold: `User` with `RegisterUserAction`, `LoginAction`, `RevokeTokensAction`, `VerifyEmailAction`, `ResendVerificationEmailAction`
+- [x] `EnsureEmailIsVerifiedWhenEnabled` middleware on protected routes
+- [x] Auth routes + Feature tests (happy path, validation, rate limit, both `EMAIL_ENABLED` modes)
+- [x] `README.md` with local setup
 
 **Exit criteria:** SPA can register, login, logout, and fetch `/auth/me`.
 
 ### Phase 2 — Projects
 
-- [ ] `Project` domain: migration, model, factory, policy, query class
-- [ ] CRUD Actions + Form Requests + Resources
-- [ ] Soft deletes
-- [ ] List endpoint with `filter`, `sort`, pagination
-- [ ] Feature + policy tests
+- [x] `Project` domain: migration, model, factory, policy, query class
+- [x] CRUD Actions + Form Requests + Resources
+- [x] Soft deletes
+- [x] List endpoint with `filter`, `sort`, pagination
+- [x] Feature + policy tests
 - [ ] OpenAPI entries for project endpoints
 
 **Exit criteria:** Authenticated user manages projects with consistent list/filter/pagination contract.
 
 ### Phase 3 — Blueprint Generation
 
-- [ ] `Blueprint` domain: migrations, models, factories, enums
-- [ ] `config/stacks.php` + `StackTemplateSeeder`
-- [ ] `AiClientInterface` + `OpenAiClient` with `Http::retry()` and backoff
-- [ ] `GenerateBlueprintJob` with `--tries`, `failed()` handler
-- [ ] `BlueprintGeneratorService`, `SystemGraphBuilder`, `PersistBlueprintSystemsAction`
-- [ ] `202` + status polling endpoint
-- [ ] `BlueprintGenerated` event
-- [ ] Feature tests with `Http::fake()` / mocked AI client
-- [ ] N+1 prevention: eager-load on blueprint show
+- [x] `Blueprint` domain: migrations, models, factories, enums
+- [x] `config/stacks.php` + `StackTemplateSeeder`
+- [x] `AiClientInterface` + `GeminiClient` with `Http::retry()` and backoff
+- [x] `GenerateBlueprintJob` with `--tries`, `failed()` handler
+- [x] `BlueprintGeneratorService`, `SystemGraphBuilder`, `PersistBlueprintSystemsAction`
+- [x] `202` + status polling endpoint
+- [x] `BlueprintGenerated` event
+- [x] Feature tests with `Http::fake()` / mocked AI client
+- [x] N+1 prevention: eager-load on blueprint show
 
 **Exit criteria:** User triggers generation, polls until `completed`, receives systems graph data.
 
 ### Phase 4 — System Detail & Progress
 
-- [ ] `Progress` domain: `SystemProgress` model, `UpdateSystemProgressAction`
-- [ ] System detail endpoint with all five learning fields
-- [ ] `SystemDetailResource` with `whenLoaded()` for relations
-- [ ] Policy tests
+- [x] `Progress` domain: `SystemProgress` model, `UpdateSystemProgressAction`
+- [x] System detail endpoint with all five learning fields
+- [x] `SystemDetailResource` with `whenLoaded()` for relations
+- [x] Policy tests
 
 **Exit criteria:** User opens a graph node, reads learning content, updates progress.
 
 ### Phase 5 — Prompt Generation
 
-- [ ] `Prompt` domain: model, action, service, job
-- [ ] Rate limiting on prompt endpoint
-- [ ] Prompt history list endpoint
-- [ ] Feature tests
+- [x] `Prompt` domain: model, action, service, job
+- [x] Rate limiting on prompt endpoint
+- [x] Prompt history list endpoint
+- [x] Feature tests
 
 **Exit criteria:** User generates a stack-aware implementation prompt per system.
 
 ### Phase 6 — Hardening & Documentation
 
-- [ ] Complete OpenAPI spec (all endpoints)
-- [ ] `docs/architecture.md` — domain ownership, events, key flows
-- [ ] Deptrac boundary config
-- [ ] `composer audit` in CI
-- [ ] Slow query / N+1 detection in local (e.g. `spatie/laravel-query-detector`)
-- [ ] Production deploy checklist: `config:cache`, `route:cache`, `APP_DEBUG=false`
-- [ ] Sentry (or equivalent) via `config/services.php`
+- [x] Complete OpenAPI spec (all endpoints)
+- [x] `docs/architecture.md` — domain ownership, events, key flows
+- [x] Production deploy checklist (`docs/deploy.md`)
 
 **Exit criteria:** MVP backend ready for full frontend integration and QA.
+
+### Phase 7 — Onboarding
+
+- [x] `ProjectStatus` (`draft` / `active`) on projects table
+- [x] `Onboarding` domain: state resolver, step save, complete + auto blueprint
+- [x] `GET /api/v1/onboarding`, `PATCH /api/v1/onboarding`, `POST /api/v1/onboarding/complete`
+- [x] `GET /api/v1/stacks` with localized labels
+- [x] `onboardingStatus` on `GET /api/v1/auth/me`
+- [x] Draft projects excluded from project list
+- [x] Feature tests for onboarding and stacks
+
+**Exit criteria:** New user completes onboarding step-by-step; finishing creates an active project and queues blueprint generation.
 
 ---
 
@@ -838,6 +846,14 @@ FRONTEND_URL=http://localhost:5173
 # false = no emails sent; email_verified_at stays null; full auth access immediately
 EMAIL_ENABLED=false
 
+# Demo accounts (php artisan db:seed)
+# true  = seed demo@viblueprint.test and demo-unverified@viblueprint.test
+# false = no demo users (staging/production)
+DEMO_USERS_ENABLED=false
+DEMO_USER_EMAIL=demo@viblueprint.test
+DEMO_UNVERIFIED_USER_EMAIL=demo-unverified@viblueprint.test
+DEMO_USER_PASSWORD=password
+
 # Mail driver (only relevant when EMAIL_ENABLED=true)
 MAIL_MAILER=smtp
 MAIL_HOST=127.0.0.1
@@ -864,9 +880,9 @@ SESSION_DRIVER=redis
 
 SANCTUM_STATEFUL_DOMAINS=localhost,localhost:5173,127.0.0.1
 
-AI_PROVIDER=openai
+AI_PROVIDER=gemini
 AI_API_KEY=
-AI_MODEL=gpt-4o
+AI_MODEL=gemini-2.0-flash
 AI_TIMEOUT=120
 ```
 

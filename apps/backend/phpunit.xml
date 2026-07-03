@@ -32,5 +32,6 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="EMAIL_ENABLED" value="false"/>
+        <env name="DEMO_USERS_ENABLED" value="false"/>
     </php>
 </phpunit>

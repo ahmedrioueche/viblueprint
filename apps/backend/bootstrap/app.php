@@ -2,7 +2,9 @@
 
 use App\Http\Middleware\EnsureEmailFeatureEnabled;
 use App\Http\Middleware\EnsureEmailIsVerifiedWhenEnabled;
+use App\Http\Middleware\SetLocaleFromHeader;
 use App\Support\Exceptions\DomainException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,6 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'verified.when.enabled' => EnsureEmailIsVerifiedWhenEnabled::class,
             'email.feature' => EnsureEmailFeatureEnabled::class,
+        ]);
+
+        $middleware->api(prepend: [
+            SetLocaleFromHeader::class,
         ]);
 
         $middleware->statefulApi();
@@ -54,6 +60,18 @@ return Application::configure(basePath: dirname(__DIR__))
                 'errors' => $exception->errors(),
                 'code' => 'VALIDATION_FAILED',
             ], 422);
+        });
+
+        $exceptions->render(function (AuthorizationException $exception, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return response()->json([
+                'message' => __('errors.forbidden'),
+                'errors' => [],
+                'code' => 'FORBIDDEN',
+            ], 403);
         });
 
         $exceptions->render(function (AuthenticationException $exception, Request $request) {

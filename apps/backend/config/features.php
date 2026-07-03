@@ -15,4 +15,16 @@ return [
 
     'email_enabled' => (bool) env('EMAIL_ENABLED', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Demo Users Enabled
+    |--------------------------------------------------------------------------
+    |
+    | When true, php artisan db:seed creates predefined demo accounts for
+    | local development. Keep false in staging and production.
+    |
+    */
+
+    'demo_users_enabled' => (bool) env('DEMO_USERS_ENABLED', false),
+
 ];

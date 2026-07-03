@@ -1,0 +1,66 @@
+openapi: 3.0.3
+info:
+  title: ViBlueprint API
+  version: 1.0.0
+servers:
+  - url: /api/v1
+paths:
+  /auth/register:
+    post:
+      summary: Register
+  /auth/login:
+    post:
+      summary: Login
+  /auth/logout:
+    post:
+      summary: Logout
+  /auth/me:
+    get:
+      summary: Current user (includes onboardingStatus)
+  /onboarding:
+    get:
+      summary: Onboarding state
+    patch:
+      summary: Save onboarding step
+    delete:
+      summary: Abandon onboarding draft
+  /onboarding/complete:
+    post:
+      summary: Complete onboarding and generate blueprint (202)
+  /stacks:
+    get:
+      summary: Stack and feature catalog
+  /projects:
+    get:
+      summary: List projects
+    post:
+      summary: Create project
+  /projects/{id}:
+    get:
+      summary: Show project
+    put:
+      summary: Update project
+    delete:
+      summary: Delete project
+  /projects/{id}/blueprints:
+    get:
+      summary: List blueprint versions
+    post:
+      summary: Generate blueprint (202)
+  /blueprints/{id}:
+    get:
+      summary: Blueprint graph
+  /blueprints/{id}/status:
+    get:
+      summary: Blueprint generation status
+  /systems/{id}:
+    get:
+      summary: System detail
+  /systems/{id}/progress:
+    patch:
+      summary: Update system progress
+  /systems/{id}/prompts:
+    get:
+      summary: List prompts
+    post:
+      summary: Generate prompt

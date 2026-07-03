@@ -9,5 +9,16 @@ return [
     'email_verification_invalid' => 'This verification link is invalid or has expired.',
     'validation_failed' => 'The given data was invalid.',
     'not_found' => 'The requested resource was not found.',
+    'forbidden' => 'You are not authorized to perform this action.',
+    'project_not_found' => 'Project not found.',
+    'blueprint_generation_failed' => 'Blueprint generation failed. Please try again.',
+    'blueprint_still_processing' => 'Blueprint is still being generated.',
+    'system_not_found' => 'System not found.',
+    'ai_missing_api_key' => 'The AI API key is not configured.',
+    'ai_provider_error' => 'The AI service is temporarily unavailable.',
+    'ai_rate_limited' => 'The AI service rate limit has been reached. Please try again later.',
+    'onboarding_already_completed' => 'Onboarding has already been completed.',
+    'onboarding_not_ready' => 'Onboarding cannot be completed until all required project details are provided.',
+    'invalid_onboarding_step' => 'The selected onboarding step cannot be saved via this endpoint.',
 
 ];

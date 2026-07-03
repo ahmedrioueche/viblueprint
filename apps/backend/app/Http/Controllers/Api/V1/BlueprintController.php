@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Domain\Blueprint\Actions\RequestBlueprintGenerationAction;
+use App\Domain\Blueprint\Models\Blueprint;
+use App\Domain\Project\Models\Project;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\BlueprintDetailResource;
+use App\Http\Resources\BlueprintStatusResource;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+final class BlueprintController extends Controller
+{
+    public function index(Request $request, Project $project): JsonResponse
+    {
+        $this->authorize('view', $project);
+
+        $blueprints = $project->blueprints()->orderByDesc('version')->get();
+
+        return BlueprintStatusResource::collection($blueprints)->response();
+    }
+
+    public function store(
+        Request $request,
+        Project $project,
+        RequestBlueprintGenerationAction $requestGeneration,
+    ): JsonResponse {
+        $this->authorize('view', $project);
+        $this->authorize('create', Blueprint::class);
+
+        $blueprint = $requestGeneration($request->user(), $project);
+
+        return (new BlueprintStatusResource($blueprint))
+            ->response()
+            ->setStatusCode(202);
+    }
+
+    public function show(Blueprint $blueprint): JsonResponse
+    {
+        $this->authorize('view', $blueprint);
+
+        $blueprint->load([
+            'systems' => fn ($query) => $query->with(['progress' => fn ($progress) => $progress->where('user_id', auth()->id())]),
+            'dependencies',
+        ]);
+
+        return (new BlueprintDetailResource($blueprint))->response();
+    }
+
+    public function status(Blueprint $blueprint): JsonResponse
+    {
+        $this->authorize('view', $blueprint);
+
+        return (new BlueprintStatusResource($blueprint))->response();
+    }
+}
