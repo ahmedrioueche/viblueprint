@@ -1,0 +1,20 @@
+# Environment files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.cursor/
+
+# Dependencies
+node_modules/
+vendor/
+
+# Build / cache
+dist/
+build/
+*.log
