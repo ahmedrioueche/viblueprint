@@ -1,0 +1,18 @@
+{
+  "title": "Projects",
+  "create": "New project",
+  "empty": {
+    "title": "No projects yet",
+    "message": "Complete onboarding or create your first architecture project."
+  },
+  "createForm": {
+    "title": "Create project",
+    "submit": "Create and generate"
+  },
+  "delete": {
+    "title": "Delete project",
+    "message": "Delete \"{name}\"? This cannot be undone.",
+    "confirm": "Delete project"
+  },
+  "openGraph": "Open graph"
+}

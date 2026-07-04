@@ -1,0 +1,38 @@
+{
+  "title": "Set up your project",
+  "subtitle": "Tell us what you want to build and we'll generate your architecture.",
+  "steps": {
+    "basics": "Basics",
+    "stacks": "Stack",
+    "features": "Features",
+    "review": "Review"
+  },
+  "basics": {
+    "name": "Project name",
+    "description": "What are you building?"
+  },
+  "stacks": {
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "database": "Database"
+  },
+  "features": {
+    "title": "Optional features",
+    "subtitle": "Select anything your app needs beyond the core stack."
+  },
+  "review": {
+    "title": "Ready to generate",
+    "subtitle": "We'll create your architecture blueprint from these details.",
+    "generate": "Generate blueprint"
+  },
+  "generating": {
+    "title": "Generating your blueprint",
+    "subtitle": "Mapping systems and dependencies for your stack…"
+  },
+  "reset": {
+    "title": "Start over?",
+    "message": "This will discard your current draft and restart onboarding.",
+    "confirm": "Discard draft",
+    "action": "Start over"
+  }
+}

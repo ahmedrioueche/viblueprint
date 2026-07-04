@@ -1,0 +1,26 @@
+{
+  "title": "Architecture",
+  "filters": {
+    "category": "Category",
+    "progress": "Progress",
+    "all": "All"
+  },
+  "generating": {
+    "title": "Generating blueprint",
+    "subtitle": "Your architecture graph will appear when generation completes."
+  },
+  "failed": {
+    "title": "Blueprint generation failed"
+  },
+  "regenerate": {
+    "title": "Regenerate blueprint",
+    "message": "Create a new blueprint version for \"{name}\"? Existing versions are kept.",
+    "confirm": "Regenerate",
+    "action": "Regenerate"
+  },
+  "progress": {
+    "not_started": "Not started",
+    "in_progress": "In progress",
+    "completed": "Completed"
+  }
+}

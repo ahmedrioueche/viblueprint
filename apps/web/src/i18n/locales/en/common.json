@@ -1,0 +1,14 @@
+{
+  "appName": "ViBlueprint",
+  "tagline": "Plan before you prompt.",
+  "loading": "Loading…",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "continue": "Continue",
+  "back": "Back",
+  "save": "Save",
+  "copy": "Copy",
+  "copied": "Copied!",
+  "logout": "Log out"
+}
