@@ -8,6 +8,8 @@ return [
     'email_verification_disabled' => 'Email verification is not enabled.',
     'email_verification_invalid' => 'This verification link is invalid or has expired.',
     'validation_failed' => 'The given data was invalid.',
+    'server_error' => 'Something went wrong on our end. Please try again in a moment.',
+    'request_failed' => 'We could not process your request. Please try again.',
     'not_found' => 'The requested resource was not found.',
     'forbidden' => 'You are not authorized to perform this action.',
     'project_not_found' => 'Project not found.',

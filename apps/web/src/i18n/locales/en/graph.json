@@ -1,13 +1,25 @@
 {
   "title": "Architecture",
+  "version": "Version {version}",
   "filters": {
     "category": "Category",
     "progress": "Progress",
     "all": "All"
   },
+  "legend": {
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "database": "Database",
+    "infrastructure": "Infrastructure"
+  },
   "generating": {
     "title": "Generating blueprint",
-    "subtitle": "Your architecture graph will appear when generation completes."
+    "subtitle": "Your architecture graph will appear when generation completes.",
+    "steps": {
+      "analyzing": "Analyzing your stack and features",
+      "mapping": "Mapping application systems",
+      "drawing": "Drawing the architecture graph"
+    }
   },
   "failed": {
     "title": "Blueprint generation failed"

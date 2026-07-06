@@ -1,0 +1,21 @@
+{
+  "overview": "Overview",
+  "projects": "Projects",
+  "settings": "Settings",
+  "backToWorkspace": "Back to workspace",
+  "project": "Project",
+  "projectContext": "Architecture workspace",
+  "architecture": "Architecture",
+  "systems": "Systems",
+  "blueprints": "Blueprints",
+  "projectSettings": "Settings",
+  "profile": "Profile",
+  "security": "Security",
+  "appearance": "Appearance",
+  "mainNavigation": "Main navigation",
+  "openMenu": "Open menu",
+  "pinSidebar": "Pin sidebar",
+  "unpinSidebar": "Unpin sidebar",
+  "pinned": "Pinned open",
+  "expandOnHover": "Expand on hover"
+}

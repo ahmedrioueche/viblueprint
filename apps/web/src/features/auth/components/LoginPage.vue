@@ -2,13 +2,12 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { authApi, useAuthStore } from '@/features/auth'
+import { authApi, resolveAuthErrorKey, useAuthStore } from '@/features/auth'
 import BaseIconInput from '@/shared/components/base/BaseIconInput.vue'
 import BaseButton from '@/shared/components/base/BaseButton.vue'
 import BaseIcon from '@/shared/components/base/BaseIcon.vue'
 import AuthDivider from '@/shared/components/composite/AuthDivider.vue'
 import SocialAuthButton from '@/shared/components/composite/SocialAuthButton.vue'
-import { ApiError } from '@/shared/types/api'
 
 const router = useRouter()
 const route = useRoute()
@@ -18,13 +17,11 @@ const auth = useAuthStore()
 const email = ref('')
 const password = ref('')
 const error = ref('')
-const fieldErrors = ref<Record<string, string>>({})
 const loading = ref(false)
 const oauthLoading = ref<'google' | 'github' | null>(null)
 
 async function onSubmit(): Promise<void> {
   error.value = ''
-  fieldErrors.value = {}
   loading.value = true
   auth.setAuthenticating()
 
@@ -46,14 +43,7 @@ async function onSubmit(): Promise<void> {
     await router.push({ name: 'projects' })
   } catch (err) {
     auth.clearSession()
-    if (err instanceof ApiError) {
-      error.value = err.message
-      fieldErrors.value = Object.fromEntries(
-        Object.entries(err.errors).map(([key, messages]) => [key, messages[0] ?? '']),
-      )
-    } else {
-      error.value = t('common.retry')
-    }
+    error.value = t(resolveAuthErrorKey(err, 'login'))
   } finally {
     loading.value = false
   }
@@ -96,7 +86,6 @@ function onOAuth(provider: 'google' | 'github'): void {
             icon="mail"
             :placeholder="t('auth.login.emailPlaceholder')"
             required
-            :error="fieldErrors.email"
           />
           <div class="flex flex-col gap-2">
             <BaseIconInput
@@ -107,7 +96,6 @@ function onOAuth(provider: 'google' | 'github'): void {
               icon="lock"
               :placeholder="t('auth.login.passwordPlaceholder')"
               required
-              :error="fieldErrors.password"
             />
             <a
               class="self-end text-[0.8125rem] font-medium text-primary no-underline transition hover:underline hover:opacity-85"

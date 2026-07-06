@@ -43,7 +43,8 @@ final class GeminiClientTest extends TestCase
         $this->assertSame('{"systems":[]}', $response);
 
         Http::assertSent(function ($request): bool {
-            return $request->url() === 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=test-api-key'
+            return $request->url() === 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent'
+                && $request->hasHeader('x-goog-api-key', 'test-api-key')
                 && $request['contents'][0]['parts'][0]['text'] === 'Generate a blueprint';
         });
     }

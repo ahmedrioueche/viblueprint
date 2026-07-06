@@ -46,10 +46,7 @@ defineEmits<{
         {{ labelAction }}
       </a>
     </div>
-    <div
-      class="group relative flex items-center rounded-input transition"
-      :class="error ? 'focus-within:ring-[3px] focus-within:ring-error/20' : 'focus-within:ring-[3px] focus-within:ring-primary/25'"
-    >
+    <div class="group relative flex items-center">
       <BaseIcon
         v-if="icon"
         :name="icon"
@@ -58,8 +55,8 @@ defineEmits<{
       />
       <input
         :id="id"
-        class="h-13 w-full rounded-input border-[1.5px] bg-surface-container pr-4 text-[0.9375rem] text-on-surface transition placeholder:text-outline/85 hover:bg-surface-container-high focus:border-primary focus:bg-surface-container-high disabled:cursor-not-allowed disabled:opacity-55"
-        :class="[icon ? 'pl-11' : 'pl-4', error ? 'border-error' : 'border-outline-variant']"
+        class="field-control h-13 w-full pr-4 text-[0.9375rem]"
+        :class="[icon ? 'pl-11' : 'pl-4', { 'field-invalid': error }]"
         :type="type"
         :value="modelValue"
         :placeholder="placeholder"

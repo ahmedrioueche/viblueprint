@@ -11,6 +11,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -30,8 +31,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [
             SetLocaleFromHeader::class,
         ]);
-
-        $middleware->statefulApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -96,5 +95,23 @@ return Application::configure(basePath: dirname(__DIR__))
                 'errors' => [],
                 'code' => 'NOT_FOUND',
             ], 404);
+        });
+
+        // Catch-all: never leak internal exception details (SQL, stack traces, etc.)
+        // to API clients. The original exception is still reported to the logs.
+        $exceptions->render(function (Throwable $exception, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            $status = $exception instanceof HttpExceptionInterface
+                ? $exception->getStatusCode()
+                : 500;
+
+            return response()->json([
+                'message' => $status < 500 ? __('errors.request_failed') : __('errors.server_error'),
+                'errors' => [],
+                'code' => 'SERVER_ERROR',
+            ], $status);
         });
     })->create();

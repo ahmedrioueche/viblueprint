@@ -33,17 +33,4 @@ final class RegisterRequest extends FormRequest
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
     }
-
-    /**
-     * @return array<string, string>
-     */
-    public function attributes(): array
-    {
-        return [
-            'name' => __('validation.attributes.name'),
-            'email' => __('validation.attributes.email'),
-            'password' => __('validation.attributes.password'),
-            'password_confirmation' => __('validation.attributes.password_confirmation'),
-        ];
-    }
 }

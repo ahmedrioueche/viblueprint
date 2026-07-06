@@ -38,7 +38,7 @@ final class GeminiClient implements AiClientInterface
         try {
             $response = Http::retry($maxRetries, $retryDelayMs, throw: false)
                 ->timeout($timeout)
-                ->withQueryParameters(['key' => $apiKey])
+                ->withHeaders(['x-goog-api-key' => $apiKey])
                 ->post($url, [
                     'contents' => $this->formatMessages($messages),
                     'generationConfig' => [

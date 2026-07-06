@@ -5,62 +5,64 @@
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Primary */
-  --color-primary: #adc6ff;
-  --color-on-primary: #002e6a;
-  --color-on-primary-container: #00285d;
-  --color-primary-container: #4d8eff;
-  --color-inverse-primary: #005ac2;
+  /* Primary (blue) */
+  --color-primary: #3b82f6;
+  --color-on-primary: #eff6ff;
+  --color-on-primary-container: #dbeafe;
+  --color-primary-container: #1d4ed8;
+  --color-inverse-primary: #2563eb;
+  --color-primary-muted: #60a5fa;
+  --color-accent-glow: rgb(59 130 246 / 0.08);
 
-  /* Secondary */
-  --color-secondary: #b9c8de;
-  --color-on-secondary: #233143;
-  --color-secondary-container: #39485a;
-  --color-on-secondary-container: #a7b6cc;
+  /* Secondary (amber) */
+  --color-secondary: #f59e0b;
+  --color-on-secondary: #3a2c00;
+  --color-secondary-container: #b45309;
+  --color-on-secondary-container: #ffe8b3;
 
-  /* Tertiary */
-  --color-tertiary: #bcc7de;
-  --color-on-tertiary: #263143;
-  --color-tertiary-container: #8691a7;
-  --color-on-tertiary-container: #1f2a3c;
+  /* Tertiary (sky blue) */
+  --color-tertiary: #60a5fa;
+  --color-on-tertiary: #172554;
+  --color-tertiary-container: #1e40af;
+  --color-on-tertiary-container: #dbeafe;
 
-  /* Error / danger */
-  --color-error: #ffb4ab;
-  --color-on-error: #690005;
-  --color-error-container: #93000a;
-  --color-on-error-container: #ffdad6;
-  --color-danger: #ffb4ab;
+  /* Error / danger (coral) */
+  --color-error: #ff8a80;
+  --color-on-error: #601410;
+  --color-error-container: #8c1d18;
+  --color-on-error-container: #ffdad4;
+  --color-danger: #ff8a80;
 
   /* Status */
-  --color-success: #7dd3a8;
-  --color-warning: #bcc7de;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
 
   /* Outline */
-  --color-outline: #8c909f;
-  --color-outline-variant: #424754;
+  --color-outline: #3a3a48;
+  --color-outline-variant: #2a2a36;
 
   /* Surface & background */
-  --color-background: #0b1326;
-  --color-on-background: #dae2fd;
-  --color-surface: #0b1326;
-  --color-on-surface: #dae2fd;
-  --color-on-surface-variant: #c2c6d6;
-  --color-surface-variant: #2d3449;
-  --color-surface-dim: #0b1326;
-  --color-surface-bright: #31394d;
-  --color-surface-container-lowest: #060e20;
-  --color-surface-container-low: #131b2e;
-  --color-surface-container: #171f33;
-  --color-surface-container-high: #222a3d;
-  --color-surface-container-highest: #2d3449;
-  --color-inverse-surface: #dae2fd;
-  --color-inverse-on-surface: #283044;
+  --color-background: #050508;
+  --color-on-background: #e8eaf0;
+  --color-surface: #0a0a0f;
+  --color-on-surface: #e8eaf0;
+  --color-on-surface-variant: #8b8fa3;
+  --color-surface-variant: #18181f;
+  --color-surface-dim: #050508;
+  --color-surface-bright: #22222c;
+  --color-surface-container-lowest: #050508;
+  --color-surface-container-low: #0a0a0f;
+  --color-surface-container: #111118;
+  --color-surface-container-high: #18181f;
+  --color-surface-container-highest: #22222c;
+  --color-inverse-surface: #e8eaf0;
+  --color-inverse-on-surface: #111118;
 
   /* Category accents */
-  --color-category-frontend: #adc6ff;
-  --color-category-backend: #b9c8de;
-  --color-category-database: #7dd3a8;
-  --color-category-infrastructure: #bcc7de;
+  --color-category-frontend: #3b82f6;
+  --color-category-backend: #f59e0b;
+  --color-category-database: #22c55e;
+  --color-category-infrastructure: #8b5cf6;
 
   /* Radius */
   --radius-sm: 0.375rem;
@@ -73,8 +75,8 @@
   /* Shadows */
   --shadow-elevated: 0 8px 24px rgb(0 0 0 / 0.45);
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.35);
-  --shadow-button: 0 1px 2px rgb(0 0 0 / 0.18), 0 6px 20px rgb(77 142 255 / 0.22);
-  --shadow-button-hover: 0 4px 24px rgb(77 142 255 / 0.32);
+  --shadow-button: 0 1px 2px rgb(0 0 0 / 0.18), 0 6px 20px rgb(59 130 246 / 0.24);
+  --shadow-button-hover: 0 4px 24px rgb(59 130 246 / 0.36);
 
   /* Animations */
   --animate-shimmer: shimmer 1.4s infinite;
@@ -119,7 +121,9 @@
     cursor: not-allowed;
   }
 
-  input:focus {
+  input:focus,
+  textarea:focus,
+  select:focus {
     outline: none;
   }
 
@@ -131,9 +135,130 @@
 
 @utility blueprint-grid {
   background-image:
-    linear-gradient(to right, rgb(30 41 59 / 0.2) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(30 41 59 / 0.2) 1px, transparent 1px);
+    linear-gradient(to right, rgb(40 40 55 / 0.35) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(40 40 55 / 0.35) 1px, transparent 1px);
   background-size: 40px 40px;
+}
+
+/* Single source of truth for every form control (input, textarea, select). */
+@utility field-control {
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--color-outline-variant);
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface);
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
+
+  &::placeholder {
+    color: color-mix(in srgb, var(--color-outline) 80%, transparent);
+  }
+
+  &:hover:not(:disabled):not(:focus) {
+    border-color: var(--color-outline);
+    background-color: var(--color-surface-container-high);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    background-color: var(--color-surface-container-high);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 25%, transparent);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+/* Invalid modifier, applied alongside .field-control. */
+@utility field-invalid {
+  border-color: var(--color-error);
+
+  &:focus {
+    border-color: var(--color-error);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-error) 22%, transparent);
+  }
+}
+
+/* Typography roles */
+@utility text-page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--color-on-surface);
+}
+
+@utility text-section-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-on-surface);
+}
+
+@utility text-content-heading {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--color-on-surface);
+}
+
+@utility text-body {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-on-surface-variant);
+}
+
+@utility shimmer-block {
+  border-radius: var(--radius-md);
+  background-size: 200% 100%;
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface-container-high) 0%,
+    var(--color-surface-container) 50%,
+    var(--color-surface-container-high) 100%
+  );
+  animation: var(--animate-shimmer);
+}
+
+/* Route page transition */
+.page-enter-active,
+.page-leave-active {
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* Wizard step transition (used with <Transition name="step" mode="out-in">). */
+.step-enter-active,
+.step-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.step-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.step-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
 }
 
 @keyframes shimmer {

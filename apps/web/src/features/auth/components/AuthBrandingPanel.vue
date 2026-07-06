@@ -30,11 +30,11 @@ onUnmounted(() => {
       <div
         class="absolute bottom-1/4 right-1/4 h-[500px] w-[500px] -rotate-12 animate-spin-slow-reverse border border-secondary/10"
       />
-      <svg class="absolute inset-0 opacity-20" height="100%" width="100%">
+      <svg class="absolute inset-0 text-primary opacity-20" height="100%" width="100%">
         <defs>
           <pattern id="auth-dots" height="100" patternUnits="userSpaceOnUse" width="100" x="0" y="0">
-            <circle cx="2" cy="2" fill="#adc6ff" r="1.5" />
-            <line stroke="#adc6ff" stroke-dasharray="4" stroke-width="0.5" x1="2" x2="100" y1="2" y2="100" />
+            <circle cx="2" cy="2" fill="currentColor" r="1.5" />
+            <line stroke="currentColor" stroke-dasharray="4" stroke-width="0.5" x1="2" x2="100" y1="2" y2="100" />
           </pattern>
         </defs>
         <rect fill="url(#auth-dots)" height="100%" width="100%" />

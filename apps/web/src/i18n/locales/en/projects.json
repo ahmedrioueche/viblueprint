@@ -1,5 +1,6 @@
 {
   "title": "Projects",
+  "subtitle": "All your architecture projects.",
   "create": "New project",
   "empty": {
     "title": "No projects yet",

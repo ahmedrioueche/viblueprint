@@ -28,6 +28,14 @@ export function createProject(payload: CreateProjectPayload): Promise<Project> {
   return apiRequest<Project>('post', '/projects', payload)
 }
 
+export function updateProject(id: number, payload: CreateProjectPayload): Promise<Project> {
+  return apiRequest<Project>('put', `/projects/${id}`, payload)
+}
+
+export function fetchBlueprints(projectId: number): Promise<BlueprintStatusResource[]> {
+  return apiRequest<BlueprintStatusResource[]>('get', `/projects/${projectId}/blueprints`)
+}
+
 export function deleteProject(id: number): Promise<void> {
   return apiRequest<void>('delete', `/projects/${id}`)
 }

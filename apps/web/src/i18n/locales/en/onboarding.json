@@ -1,6 +1,7 @@
 {
   "title": "Set up your project",
   "subtitle": "Tell us what you want to build and we'll generate your architecture.",
+  "stepOf": "Step {current} of {total}",
   "steps": {
     "basics": "Basics",
     "stacks": "Stack",
@@ -8,10 +9,16 @@
     "review": "Review"
   },
   "basics": {
+    "title": "Project basics",
+    "subtitle": "Give your project a name and describe what you're building.",
     "name": "Project name",
-    "description": "What are you building?"
+    "namePlaceholder": "e.g. Acme Store",
+    "description": "What are you building?",
+    "descriptionPlaceholder": "Describe your app in a few sentences — its purpose, key features, and who it's for."
   },
   "stacks": {
+    "title": "Choose your stack",
+    "subtitle": "Pick the technologies your architecture will be tailored to.",
     "frontend": "Frontend",
     "backend": "Backend",
     "database": "Database"
@@ -23,11 +30,18 @@
   "review": {
     "title": "Ready to generate",
     "subtitle": "We'll create your architecture blueprint from these details.",
-    "generate": "Generate blueprint"
+    "generate": "Generate blueprint",
+    "empty": "Not set",
+    "noFeatures": "No optional features selected"
   },
   "generating": {
     "title": "Generating your blueprint",
-    "subtitle": "Mapping systems and dependencies for your stack…"
+    "subtitle": "Mapping systems and dependencies for your stack…",
+    "steps": {
+      "analyzing": "Analyzing your stack and features",
+      "mapping": "Mapping application systems",
+      "drawing": "Drawing the architecture graph"
+    }
   },
   "reset": {
     "title": "Start over?",

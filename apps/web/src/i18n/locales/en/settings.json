@@ -1,0 +1,27 @@
+{
+  "title": "Settings",
+  "subtitle": "Manage your account and preferences.",
+  "profile": {
+    "heading": "Profile",
+    "description": "Your personal account information.",
+    "personalInfo": "Personal information",
+    "name": "Name",
+    "email": "Email",
+    "note": "Profile editing isn't available yet."
+  },
+  "security": {
+    "heading": "Security",
+    "description": "Keep your account safe and secure.",
+    "password": "Password",
+    "note": "Password and security settings aren't available yet."
+  },
+  "appearance": {
+    "heading": "Appearance",
+    "description": "Customize how ViBlueprint looks and feels.",
+    "theme": "Theme",
+    "themeName": "Midnight Blue",
+    "themeNote": "Active theme. More themes coming soon.",
+    "language": "Language",
+    "english": "English"
+  }
+}

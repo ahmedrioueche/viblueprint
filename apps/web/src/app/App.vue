@@ -1,6 +1,10 @@
 <template>
   <component :is="layout">
-    <RouterView />
+    <RouterView v-slot="{ Component, route: activeRoute }">
+      <Transition name="page" mode="out-in">
+        <component :is="Component" :key="activeRoute.path" />
+      </Transition>
+    </RouterView>
   </component>
   <AppModalHost />
 </template>
@@ -11,16 +15,16 @@ import { useRoute } from 'vue-router'
 import AppModalHost from '@/app/modals/AppModalHost.vue'
 import BlankLayout from '@/app/layouts/BlankLayout.vue'
 import AuthLayout from '@/app/layouts/AuthLayout.vue'
-import AppLayout from '@/app/layouts/AppLayout.vue'
-import GraphLayout from '@/app/layouts/GraphLayout.vue'
+import WorkspaceLayout from '@/app/layouts/WorkspaceLayout.vue'
+import ProjectLayout from '@/app/layouts/ProjectLayout.vue'
 
 const route = useRoute()
 
 const layout = computed(() => {
   const name = route.meta.layout as string | undefined
   if (name === 'auth') return AuthLayout
-  if (name === 'app') return AppLayout
-  if (name === 'graph') return GraphLayout
+  if (name === 'workspace') return WorkspaceLayout
+  if (name === 'project') return ProjectLayout
   return BlankLayout
 })
 </script>

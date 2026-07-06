@@ -29,8 +29,8 @@ defineEmits<{
     </label>
     <input
       :id="id"
-      class="w-full rounded-input border-[1.5px] bg-surface-container px-4 py-3 text-[0.9375rem] text-on-surface transition placeholder:text-outline hover:bg-surface-container-high focus:border-primary focus:bg-surface-container-high focus:ring-[3px] focus:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-55"
-      :class="error ? 'border-error focus:ring-error/20' : 'border-outline-variant'"
+      class="field-control w-full px-4 py-3 text-[0.9375rem]"
+      :class="{ 'field-invalid': error }"
       :type="type"
       :value="modelValue"
       :placeholder="placeholder"

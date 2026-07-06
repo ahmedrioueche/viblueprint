@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Handle, Position } from '@vue-flow/core'
+import { useI18n } from 'vue-i18n'
+import BaseIcon from '@/shared/components/base/BaseIcon.vue'
+import { progressStyles } from '@/features/graph/constants'
 
 interface NodeData {
   label: string
   category: string
   progress: string
   color: string
+  icon: string
   selected?: boolean
   highlighted?: boolean
 }
@@ -14,22 +19,57 @@ interface Props {
   data: NodeData
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
+const { t } = useI18n()
+
+const progressClass = computed(() => progressStyles[props.data.progress] ?? progressStyles.not_started)
 </script>
 
 <template>
   <div
-    class="min-w-36 rounded-md border-2 bg-surface-container p-3 shadow-soft"
+    class="graph-node min-w-[10.5rem] max-w-[13rem] rounded-xl border bg-surface-container p-3.5 shadow-soft transition-shadow duration-200"
     :class="{
-      'ring-2 ring-primary': data.selected,
-      'ring-2 ring-warning': data.highlighted && !data.selected,
+      'graph-node--selected border-primary shadow-[0_0_0_1px_var(--color-primary),0_8px_24px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]':
+        data.selected,
+      'graph-node--highlighted border-warning shadow-[0_0_0_1px_var(--color-warning),0_4px_16px_rgb(251_191_36/0.15)]':
+        data.highlighted && !data.selected,
     }"
-    :style="{ borderColor: data.color }"
+    :style="!data.selected && !data.highlighted ? { borderColor: data.color } : undefined"
   >
-    <Handle type="target" :position="Position.Left" />
-    <div class="text-[0.6875rem] uppercase text-on-surface-variant">{{ data.category }}</div>
-    <div class="mt-1 text-sm font-semibold text-on-surface">{{ data.label }}</div>
-    <div class="mt-2 text-xs capitalize text-on-surface-variant">{{ data.progress.replace('_', ' ') }}</div>
-    <Handle type="source" :position="Position.Right" />
+    <Handle type="target" :position="Position.Left" class="graph-handle" />
+    <Handle type="source" :position="Position.Right" class="graph-handle" />
+
+    <div class="mb-2.5 flex items-center justify-between gap-2">
+      <div class="flex min-w-0 items-center gap-1.5">
+        <span
+          class="flex size-6 shrink-0 items-center justify-center rounded-md"
+          :style="{ backgroundColor: `color-mix(in srgb, ${data.color} 18%, transparent)`, color: data.color }"
+        >
+          <BaseIcon :name="data.icon" :size="14" />
+        </span>
+        <span class="truncate text-[0.6875rem] font-medium capitalize text-on-surface-variant">
+          {{ data.category }}
+        </span>
+      </div>
+      <span
+        class="size-2 shrink-0 rounded-full ring-2 ring-surface-container"
+        :class="progressClass.dot"
+        :title="t(`graph.progress.${data.progress}`)"
+      />
+    </div>
+
+    <div class="truncate text-sm font-semibold text-on-surface">{{ data.label }}</div>
+    <div class="mt-1.5 text-xs font-medium capitalize" :class="progressClass.label">
+      {{ t(`graph.progress.${data.progress}`) }}
+    </div>
   </div>
 </template>
+
+<style scoped>
+.graph-handle {
+  width: 7px;
+  height: 7px;
+  background: var(--color-outline);
+  border: 2px solid var(--color-surface-container);
+}
+</style>

@@ -23,7 +23,7 @@ defineEmits<{
 
 const variantClasses: Record<NonNullable<Props['variant']>, string> = {
   primary:
-    'bg-gradient-to-br from-primary via-[#8eb5ff] to-primary-container text-on-primary-container shadow-button hover:-translate-y-px hover:shadow-button-hover active:translate-y-0 active:shadow-button',
+    'bg-gradient-to-br from-primary via-primary-muted to-primary-container text-on-primary-container shadow-button hover:-translate-y-px hover:shadow-button-hover active:translate-y-0 active:shadow-button',
   danger: 'bg-danger text-on-error hover:brightness-105',
   secondary:
     'bg-surface-container-high text-on-surface border-outline-variant hover:bg-surface-variant hover:border-outline',

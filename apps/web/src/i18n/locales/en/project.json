@@ -1,0 +1,72 @@
+{
+  "status": {
+    "active": "Active",
+    "draft": "Draft",
+    "generating": "Generating",
+    "pending": "Pending",
+    "failed": "Failed",
+    "archived": "Archived"
+  },
+  "overview": {
+    "subtitle": "Project summary and progress.",
+    "about": "About",
+    "techStack": "Tech stack",
+    "features": "Optional features",
+    "noFeatures": "No optional features selected.",
+    "progress": "Progress",
+    "systemsCompleted": "{completed} of {total} systems completed",
+    "latestBlueprint": "Latest blueprint",
+    "version": "Version {version}",
+    "openGraph": "Open architecture",
+    "continueBuilding": "Continue building",
+    "viewGraph": "View architecture",
+    "upNext": "Up next:",
+    "allComplete": "All systems complete — great work!",
+    "notReady": "Architecture is still being generated.",
+    "failed": "Blueprint generation failed. Try regenerating."
+  },
+  "systems": {
+    "subtitle": "Systems in this architecture and their progress.",
+    "empty": "No systems match the current filters."
+  },
+  "systemDetail": {
+    "title": "System #{id}",
+    "subtitle": "What, why, and when — plus generation prompts.",
+    "back": "All systems",
+    "save": "Save progress",
+    "saved": "Saved"
+  },
+  "blueprints": {
+    "subtitle": "Blueprint versions and generation status.",
+    "current": "Current",
+    "generatedAt": "Generated {date}",
+    "empty": "No blueprints yet.",
+    "openGraph": "Open",
+    "statuses": {
+      "pending": "Pending",
+      "processing": "Processing",
+      "completed": "Completed",
+      "failed": "Failed"
+    }
+  },
+  "settings": {
+    "subtitle": "Edit project details or delete the project.",
+    "general": "General",
+    "generalDescription": "Name and description shown across the workspace.",
+    "techStack": "Tech stack",
+    "techStackDescription": "Core stacks and optional features for this project.",
+    "details": "Project details",
+    "save": "Save changes",
+    "saved": "Changes saved",
+    "dangerZone": "Danger zone",
+    "dangerDescription": "Irreversible actions for this project.",
+    "deleteProject": "Delete project",
+    "dangerText": "Deleting a project permanently removes its blueprints, systems, and progress.",
+    "dangerHint": "This action cannot be undone.",
+    "delete": "Delete project"
+  },
+  "notFound": {
+    "title": "Project not found",
+    "message": "This project doesn't exist or you don't have access to it."
+  }
+}

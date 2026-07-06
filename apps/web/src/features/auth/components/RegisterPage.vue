@@ -2,13 +2,12 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { authApi, useAuthStore } from '@/features/auth'
+import { authApi, resolveAuthErrorKey, useAuthStore } from '@/features/auth'
 import BaseIconInput from '@/shared/components/base/BaseIconInput.vue'
 import BaseButton from '@/shared/components/base/BaseButton.vue'
 import BaseIcon from '@/shared/components/base/BaseIcon.vue'
 import AuthDivider from '@/shared/components/composite/AuthDivider.vue'
 import SocialAuthButton from '@/shared/components/composite/SocialAuthButton.vue'
-import { ApiError } from '@/shared/types/api'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -20,14 +19,12 @@ const password = ref('')
 const passwordConfirmation = ref('')
 const agreedToTerms = ref(false)
 const error = ref('')
-const fieldErrors = ref<Record<string, string>>({})
 const loading = ref(false)
 const oauthLoading = ref<'google' | 'github' | null>(null)
 
 async function onSubmit(): Promise<void> {
   if (!agreedToTerms.value) return
   error.value = ''
-  fieldErrors.value = {}
   loading.value = true
 
   try {
@@ -40,14 +37,7 @@ async function onSubmit(): Promise<void> {
     auth.setSession(result.user, result.token)
     await router.push({ name: 'onboarding' })
   } catch (err) {
-    if (err instanceof ApiError) {
-      error.value = err.message
-      fieldErrors.value = Object.fromEntries(
-        Object.entries(err.errors).map(([key, messages]) => [key, messages[0] ?? '']),
-      )
-    } else {
-      error.value = t('common.retry')
-    }
+    error.value = t(resolveAuthErrorKey(err, 'register'))
   } finally {
     loading.value = false
   }
@@ -89,7 +79,6 @@ function onOAuth(provider: 'google' | 'github'): void {
             icon="person"
             :placeholder="t('auth.register.namePlaceholder')"
             required
-            :error="fieldErrors.name"
           />
           <BaseIconInput
             id="email"
@@ -99,7 +88,6 @@ function onOAuth(provider: 'google' | 'github'): void {
             icon="mail"
             :placeholder="t('auth.register.emailPlaceholder')"
             required
-            :error="fieldErrors.email"
           />
           <BaseIconInput
             id="password"
@@ -109,7 +97,6 @@ function onOAuth(provider: 'google' | 'github'): void {
             icon="lock"
             :placeholder="t('auth.register.passwordPlaceholder')"
             required
-            :error="fieldErrors.password"
           />
           <BaseIconInput
             id="passwordConfirmation"
@@ -119,7 +106,6 @@ function onOAuth(provider: 'google' | 'github'): void {
             icon="lock"
             :placeholder="t('auth.register.passwordConfirmationPlaceholder')"
             required
-            :error="fieldErrors.password_confirmation ?? fieldErrors.passwordConfirmation"
           />
         </div>
 

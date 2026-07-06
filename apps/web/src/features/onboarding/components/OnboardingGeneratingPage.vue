@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
 import { projectsApi } from '@/features/projects'
+import BlueprintGeneratingView from '@/shared/components/composite/BlueprintGeneratingView.vue'
 import BaseSkeleton from '@/shared/components/base/BaseSkeleton.vue'
 import ErrorState from '@/shared/components/composite/ErrorState.vue'
 
@@ -26,6 +27,12 @@ const statusQuery = useQuery({
 
 const status = computed(() => statusQuery.data.value?.status)
 
+const steps = computed(() => [
+  t('onboarding.generating.steps.analyzing'),
+  t('onboarding.generating.steps.mapping'),
+  t('onboarding.generating.steps.drawing'),
+])
+
 const stop = watch(
   status,
   (value) => {
@@ -39,19 +46,20 @@ onUnmounted(() => stop())
 </script>
 
 <template>
-  <div class="mx-auto max-w-lg text-center">
-    <BaseSkeleton v-if="statusQuery.isLoading.value" :lines="4" />
-    <template v-else-if="status === 'failed'">
-      <ErrorState
-        :title="t('graph.failed.title')"
-        :message="statusQuery.data.value?.statusMessage ?? undefined"
-        @retry="statusQuery.refetch()"
-      />
-    </template>
-    <template v-else>
-      <h1 class="text-2xl font-bold text-on-surface">{{ t('onboarding.generating.title') }}</h1>
-      <p class="mt-2 text-on-surface-variant">{{ t('onboarding.generating.subtitle') }}</p>
-      <div class="mx-auto mt-6 size-12 animate-pulse-dot rounded-full bg-primary" aria-hidden="true" />
-    </template>
+  <div class="relative mx-auto min-h-[24rem] max-w-lg">
+    <BaseSkeleton v-if="statusQuery.isLoading.value" variant="page" />
+    <ErrorState
+      v-else-if="status === 'failed'"
+      :title="t('graph.failed.title')"
+      :message="statusQuery.data.value?.statusMessage ?? undefined"
+      @retry="statusQuery.refetch()"
+    />
+    <BlueprintGeneratingView
+      v-else
+      :title="t('onboarding.generating.title')"
+      :subtitle="t('onboarding.generating.subtitle')"
+      :steps="steps"
+      :overlay="false"
+    />
   </div>
 </template>

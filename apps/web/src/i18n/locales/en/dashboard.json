@@ -1,0 +1,17 @@
+{
+  "title": "Overview",
+  "subtitle": "Your workspace at a glance.",
+  "welcome": "Welcome back, {name}",
+  "stats": {
+    "projects": "Total projects",
+    "active": "Active projects"
+  },
+  "quickActions": "Quick actions",
+  "newProject": "New project",
+  "browseProjects": "View all",
+  "recentProjects": "Recent projects",
+  "empty": {
+    "title": "No projects yet",
+    "message": "Describe your app idea and ViBlueprint will map the systems you need — before you write a single prompt."
+  }
+}

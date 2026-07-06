@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { authRoutes } from '@/features/auth/routes'
 import { onboardingRoutes } from '@/features/onboarding/routes'
 import { projectsRoutes } from '@/features/projects/routes'
+import { dashboardRoutes } from '@/features/dashboard/routes'
+import { settingsRoutes } from '@/features/settings/routes'
 import { useAuthStore } from '@/features/auth'
 
 export const router = createRouter({
@@ -13,11 +15,13 @@ export const router = createRouter({
         const auth = useAuthStore()
         if (!auth.isAuthenticated) return '/login'
         if (auth.onboardingStatus !== 'completed') return '/onboarding'
-        return '/projects'
+        return '/dashboard'
       },
     },
     ...authRoutes,
     ...onboardingRoutes,
+    ...dashboardRoutes,
+    ...settingsRoutes,
     ...projectsRoutes,
     {
       path: '/:pathMatch(.*)*',
@@ -39,7 +43,7 @@ router.beforeEach(async (to) => {
     if (auth.onboardingStatus !== 'completed') {
       return { name: 'onboarding' }
     }
-    return { name: 'projects' }
+    return { name: 'dashboard' }
   }
 
   if (

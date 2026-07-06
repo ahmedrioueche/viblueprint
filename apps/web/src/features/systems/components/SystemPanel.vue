@@ -3,9 +3,14 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { systemsApi } from '@/features/systems'
+import { categoryIcons } from '@/features/graph/constants'
 import BaseButton from '@/shared/components/base/BaseButton.vue'
 import BaseBadge from '@/shared/components/base/BaseBadge.vue'
+import BaseIcon from '@/shared/components/base/BaseIcon.vue'
+import ProgressSegment from '@/shared/components/base/ProgressSegment.vue'
 import BaseSkeleton from '@/shared/components/base/BaseSkeleton.vue'
+import ContentAccordion from '@/shared/components/composite/ContentAccordion.vue'
+import PromptBlock from '@/shared/components/composite/PromptBlock.vue'
 import ErrorState from '@/shared/components/composite/ErrorState.vue'
 
 interface Props {
@@ -22,7 +27,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const queryClient = useQueryClient()
-const copied = ref(false)
 const notes = ref('')
 const status = ref<'not_started' | 'in_progress' | 'completed'>('not_started')
 
@@ -68,96 +72,101 @@ const promptMutation = useMutation({
 
 const latestPrompt = computed(() => promptMutation.data.value?.content ?? promptsQuery.data.value?.[0]?.content)
 
-async function copyPrompt(): Promise<void> {
-  if (!latestPrompt.value) return
-  await navigator.clipboard.writeText(latestPrompt.value)
-  copied.value = true
-  setTimeout(() => {
-    copied.value = false
-  }, 2000)
+const learningSections = computed(() => {
+  const system = systemQuery.data.value
+  if (!system) return []
+  return [
+    { key: 'what', title: t('systems.panel.what'), content: system.what },
+    { key: 'why', title: t('systems.panel.why'), content: system.why },
+    { key: 'when', title: t('systems.panel.when'), content: system.when },
+    { key: 'connections', title: t('systems.panel.connections'), content: system.connections },
+    { key: 'implementation', title: t('systems.panel.implementation'), content: system.implementation },
+  ]
+})
+
+const progressOptions = computed(() => [
+  { value: 'not_started', label: t('graph.progress.not_started') },
+  { value: 'in_progress', label: t('graph.progress.in_progress') },
+  { value: 'completed', label: t('graph.progress.completed') },
+])
+
+const categoryIcon = computed(
+  () => categoryIcons[systemQuery.data.value?.category ?? ''] ?? 'hub',
+)
+
+function onStatusChange(value: string): void {
+  status.value = value as typeof status.value
+  progressMutation.mutate()
 }
 
-const fieldClasses =
-  'mt-2 w-full rounded-md border border-outline-variant bg-surface-container-high px-3 py-2 text-on-surface'
-const headingClasses = 'mb-2 text-sm uppercase tracking-wide text-on-surface-variant'
+const fieldClasses = 'field-control mt-2 w-full px-3 py-2 text-sm'
 </script>
 
 <template>
   <aside
-    class="absolute inset-y-0 right-0 z-10 h-full w-[min(24rem,100%)] overflow-auto border-l border-outline-variant bg-surface-container shadow-elevated"
+    class="absolute inset-y-0 right-0 z-10 flex h-full w-[min(26rem,100%)] flex-col border-l border-outline-variant bg-surface-container shadow-elevated"
     role="complementary"
     :aria-label="systemQuery.data.value?.name"
   >
-    <header class="flex items-start justify-between gap-3 border-b border-outline-variant p-4">
-      <div>
-        <h2 class="mb-2 text-lg font-semibold text-on-surface">
-          {{ systemQuery.data.value?.name ?? t('common.loading') }}
-        </h2>
+    <header class="flex shrink-0 items-start justify-between gap-3 border-b border-outline-variant p-4">
+      <div class="min-w-0">
+        <div class="mb-2 flex items-center gap-2">
+          <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+            <BaseIcon :name="categoryIcon" :size="18" />
+          </span>
+          <h2 class="text-content-heading m-0 truncate">
+            {{ systemQuery.data.value?.name ?? t('common.loading') }}
+          </h2>
+        </div>
         <BaseBadge v-if="systemQuery.data.value" variant="primary">{{ systemQuery.data.value.category }}</BaseBadge>
       </div>
       <button
         type="button"
-        class="cursor-pointer border-none bg-transparent text-2xl leading-none text-on-surface-variant hover:text-on-surface"
+        class="flex size-8 shrink-0 items-center justify-center rounded-md text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
         :aria-label="t('common.cancel')"
         @click="emit('close')"
       >
-        ×
+        <BaseIcon name="close" :size="20" />
       </button>
     </header>
 
-    <BaseSkeleton v-if="systemQuery.isLoading.value" />
+    <div v-if="systemQuery.isLoading.value" class="overflow-auto p-4">
+      <BaseSkeleton :lines="8" />
+    </div>
     <ErrorState
       v-else-if="systemQuery.isError.value"
       :title="t('common.retry')"
       @retry="systemQuery.refetch()"
     />
-    <div v-else-if="systemQuery.data.value" class="flex flex-col gap-5 p-4">
-      <section>
-        <h3 :class="headingClasses">{{ t('systems.panel.what') }}</h3>
-        <p class="m-0 text-sm leading-relaxed text-on-surface">{{ systemQuery.data.value.what }}</p>
-      </section>
-      <section>
-        <h3 :class="headingClasses">{{ t('systems.panel.why') }}</h3>
-        <p class="m-0 text-sm leading-relaxed text-on-surface">{{ systemQuery.data.value.why }}</p>
-      </section>
-      <section>
-        <h3 :class="headingClasses">{{ t('systems.panel.when') }}</h3>
-        <p class="m-0 text-sm leading-relaxed text-on-surface">{{ systemQuery.data.value.when }}</p>
-      </section>
-      <section>
-        <h3 :class="headingClasses">{{ t('systems.panel.connections') }}</h3>
-        <p class="m-0 text-sm leading-relaxed text-on-surface">{{ systemQuery.data.value.connections }}</p>
-      </section>
-      <section>
-        <h3 :class="headingClasses">{{ t('systems.panel.implementation') }}</h3>
-        <p class="m-0 text-sm leading-relaxed text-on-surface">{{ systemQuery.data.value.implementation }}</p>
-      </section>
+    <div v-else-if="systemQuery.data.value" class="flex flex-1 flex-col gap-5 overflow-auto p-4">
+      <ContentAccordion :sections="learningSections" default-open="what" />
 
       <section v-if="systemQuery.data.value.dependencies.length">
-        <h3 :class="headingClasses">{{ t('systems.panel.dependencies') }}</h3>
-        <ul class="m-0 flex list-none flex-col gap-1 p-0">
-          <li v-for="dep in systemQuery.data.value.dependencies" :key="dep.id">
-            <button
-              type="button"
-              class="cursor-pointer border-none bg-transparent p-0 text-primary hover:underline"
-              @click="emit('selectSystem', dep.id)"
-            >
-              {{ dep.name }}
-            </button>
-          </li>
-        </ul>
+        <h3 class="text-section-title mb-2">{{ t('systems.panel.dependencies') }}</h3>
+        <div class="flex flex-wrap gap-2">
+          <button
+            v-for="dep in systemQuery.data.value.dependencies"
+            :key="dep.id"
+            type="button"
+            class="rounded-full border border-outline-variant bg-surface-container-high px-3 py-1.5 text-sm text-primary transition hover:border-primary"
+            @click="emit('selectSystem', dep.id)"
+          >
+            {{ dep.name }}
+          </button>
+        </div>
       </section>
 
       <section>
-        <h3 :class="headingClasses">{{ t('systems.panel.progress') }}</h3>
-        <select v-model="status" :class="fieldClasses" @change="progressMutation.mutate()">
-          <option value="not_started">{{ t('graph.progress.not_started') }}</option>
-          <option value="in_progress">{{ t('graph.progress.in_progress') }}</option>
-          <option value="completed">{{ t('graph.progress.completed') }}</option>
-        </select>
-        <label class="mt-3 block text-[0.8125rem] text-on-surface" for="notes">{{ t('systems.panel.notes') }}</label>
+        <h3 class="text-section-title mb-2">{{ t('systems.panel.progress') }}</h3>
+        <ProgressSegment
+          :model-value="status"
+          :options="progressOptions"
+          :ariaLabel="t('systems.panel.progress')"
+          @update:model-value="onStatusChange"
+        />
+        <label class="mt-3 block text-sm font-medium text-on-surface" for="panel-notes">{{ t('systems.panel.notes') }}</label>
         <textarea
-          id="notes"
+          id="panel-notes"
           v-model="notes"
           :class="fieldClasses"
           rows="3"
@@ -165,18 +174,13 @@ const headingClasses = 'mb-2 text-sm uppercase tracking-wide text-on-surface-var
         />
       </section>
 
-      <section class="flex flex-col items-start gap-3">
-        <h3 :class="headingClasses">{{ t('systems.panel.prompts') }}</h3>
+      <section class="flex flex-col gap-3">
+        <h3 class="text-section-title m-0">{{ t('systems.panel.prompts') }}</h3>
         <BaseButton variant="primary" size="sm" :loading="promptMutation.isPending.value" @click="promptMutation.mutate()">
+          <BaseIcon name="auto_awesome" :size="16" />
           {{ t('systems.panel.generatePrompt') }}
         </BaseButton>
-        <pre
-          v-if="latestPrompt"
-          class="w-full overflow-auto whitespace-pre-wrap rounded-md bg-surface-container-high p-3 text-[0.8125rem] text-on-surface"
-        >{{ latestPrompt }}</pre>
-        <BaseButton v-if="latestPrompt" variant="secondary" size="sm" @click="copyPrompt">
-          {{ copied ? t('common.copied') : t('common.copy') }}
-        </BaseButton>
+        <PromptBlock v-if="latestPrompt" :content="latestPrompt" />
       </section>
     </div>
   </aside>

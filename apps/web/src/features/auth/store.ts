@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import type { User } from '@/shared/types/auth'
+import type { OnboardingStatus, User } from '@/shared/types/auth'
 
 export type AuthStatus = 'idle' | 'authenticating' | 'authenticated' | 'unauthenticated'
 
@@ -23,6 +23,12 @@ export const useAuthStore = defineStore('auth', () => {
     status.value = 'authenticated'
   }
 
+  function setOnboardingStatus(next: OnboardingStatus): void {
+    if (user.value) {
+      user.value = { ...user.value, onboardingStatus: next }
+    }
+  }
+
   function clearSession(): void {
     user.value = null
     token.value = null
@@ -41,6 +47,7 @@ export const useAuthStore = defineStore('auth', () => {
     onboardingStatus,
     setSession,
     setUser,
+    setOnboardingStatus,
     clearSession,
     setAuthenticating,
   }

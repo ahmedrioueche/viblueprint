@@ -10,5 +10,7 @@
   "save": "Save",
   "copy": "Copy",
   "copied": "Copied!",
-  "logout": "Log out"
+  "logout": "Log out",
+  "comingSoon": "Coming soon",
+  "comingSoonMessage": "This section isn't built yet. Check back soon."
 }

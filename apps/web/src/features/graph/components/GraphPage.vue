@@ -6,17 +6,20 @@ import { useMutation, useQuery } from '@tanstack/vue-query'
 import { VueFlow, type NodeTypesObject } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
+import { MiniMap } from '@vue-flow/minimap'
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
 import '@vue-flow/controls/dist/style.css'
+import '@vue-flow/minimap/dist/style.css'
 import { projectsApi } from '@/features/projects'
 import { graphUtils } from '@/features/graph'
 import GraphNode from '@/features/graph/components/GraphNode.vue'
+import GraphToolbar from '@/features/graph/components/GraphToolbar.vue'
+import GraphLegend from '@/features/graph/components/GraphLegend.vue'
+import GraphGeneratingOverlay from '@/features/graph/components/GraphGeneratingOverlay.vue'
 import SystemPanel from '@/features/systems/components/SystemPanel.vue'
-import BaseButton from '@/shared/components/base/BaseButton.vue'
 import BaseSkeleton from '@/shared/components/base/BaseSkeleton.vue'
 import ErrorState from '@/shared/components/composite/ErrorState.vue'
-import EmptyState from '@/shared/components/composite/EmptyState.vue'
 import { useModalStore } from '@/shared/stores/useModalStore'
 
 const route = useRoute()
@@ -53,8 +56,16 @@ const flowNodes = computed(() => {
 const flowEdges = computed(() => {
   const graph = graphQuery.data.value
   if (!graph) return []
-  return graphUtils.toFlowEdges(graph)
+  return graphUtils.toFlowEdges(graph, selectedSystemId.value, highlightedIds.value)
 })
+
+const categoryOptions = computed(
+  () =>
+    graphQuery.data.value?.meta.categories.map((category) => ({
+      value: category.value,
+      label: category.label,
+    })) ?? [],
+)
 
 const nodeTypes = { graphNode: GraphNode } as NodeTypesObject
 
@@ -72,6 +83,11 @@ function onNodeClick(event: { node: { id: string } }): void {
   selectedSystemId.value = Number(event.node.id)
 }
 
+function onPaneClick(): void {
+  selectedSystemId.value = null
+  highlightedIds.value = []
+}
+
 function onPanelNeighbors(ids: number[]): void {
   highlightedIds.value = ids
 }
@@ -84,86 +100,119 @@ function handleRegenerate(): void {
     },
   })
 }
-
-const selectClasses =
-  'rounded-md border border-outline-variant bg-surface-container-high px-3 py-2 text-sm text-on-surface'
 </script>
 
 <template>
-  <div class="flex h-screen flex-col">
-    <header
-      class="flex items-center justify-between gap-4 border-b border-outline-variant bg-surface-container px-6 py-4"
-    >
-      <div>
-        <h1 class="m-0 text-lg font-semibold text-on-surface">{{ t('graph.title') }}</h1>
-        <p v-if="graphQuery.data.value" class="m-0 text-[0.8125rem] text-on-surface-variant">
-          v{{ graphQuery.data.value.version }}
-        </p>
-      </div>
-      <div class="flex items-center gap-2">
-        <select v-model="categoryFilter" :class="selectClasses" :aria-label="t('graph.filters.category')">
-          <option value="">{{ t('graph.filters.all') }}</option>
-          <option
-            v-for="category in graphQuery.data.value?.meta.categories ?? []"
-            :key="category.value"
-            :value="category.value"
-          >
-            {{ category.label }}
-          </option>
-        </select>
-        <select v-model="progressFilter" :class="selectClasses" :aria-label="t('graph.filters.progress')">
-          <option value="">{{ t('graph.filters.all') }}</option>
-          <option value="not_started">{{ t('graph.progress.not_started') }}</option>
-          <option value="in_progress">{{ t('graph.progress.in_progress') }}</option>
-          <option value="completed">{{ t('graph.progress.completed') }}</option>
-        </select>
-        <BaseButton variant="secondary" size="sm" @click="handleRegenerate">
-          {{ t('graph.regenerate.action') }}
-        </BaseButton>
-        <BaseButton variant="secondary" size="sm" @click="router.push({ name: 'projects' })">
-          {{ t('projects.title') }}
-        </BaseButton>
-      </div>
-    </header>
+  <div class="flex h-full flex-col">
+    <GraphToolbar
+      :version="graphQuery.data.value?.version"
+      :categories="categoryOptions"
+      :category-filter="categoryFilter"
+      :progress-filter="progressFilter"
+      :regenerating="regenerateMutation.isPending.value"
+      @update:category-filter="categoryFilter = $event"
+      @update:progress-filter="progressFilter = $event"
+      @regenerate="handleRegenerate"
+    />
 
     <div class="relative min-h-0 flex-1">
-      <BaseSkeleton v-if="graphQuery.isLoading.value" />
+      <BaseSkeleton v-if="graphQuery.isLoading.value" variant="canvas" />
       <ErrorState
         v-else-if="graphQuery.isError.value"
         :title="t('common.retry')"
         @retry="graphQuery.refetch()"
       />
-      <EmptyState
-        v-else-if="graphQuery.data.value?.status === 'generating'"
-        :title="t('graph.generating.title')"
-        :message="t('graph.generating.subtitle')"
-      />
+      <GraphGeneratingOverlay v-else-if="graphQuery.data.value?.status === 'generating'" />
       <ErrorState
         v-else-if="graphQuery.data.value?.status === 'failed'"
         :title="t('graph.failed.title')"
         :message="graphQuery.data.value?.statusMessage ?? undefined"
         @retry="handleRegenerate"
       />
-      <VueFlow
-        v-else
-        class="size-full"
-        :nodes="flowNodes"
-        :edges="flowEdges"
-        :node-types="nodeTypes"
-        fit-view-on-init
-        @node-click="onNodeClick"
-      >
-        <Background />
-        <Controls />
-      </VueFlow>
+      <template v-else>
+        <VueFlow
+          class="graph-canvas size-full"
+          :nodes="flowNodes"
+          :edges="flowEdges"
+          :node-types="nodeTypes"
+          :default-viewport="{ zoom: 0.85 }"
+          :min-zoom="0.2"
+          :max-zoom="1.5"
+          fit-view-on-init
+          @node-click="onNodeClick"
+          @pane-click="onPaneClick"
+        >
+          <Background pattern-color="var(--color-outline-variant)" :gap="24" />
+          <Controls class="graph-controls" />
+          <MiniMap
+            class="graph-minimap"
+            :node-color="(node) => (node.data?.color as string) ?? 'var(--color-primary)'"
+            :mask-color="'rgb(5 5 8 / 0.75)'"
+          />
+        </VueFlow>
 
-      <SystemPanel
-        v-if="selectedSystemId"
-        :system-id="selectedSystemId"
-        @close="selectedSystemId = null; highlightedIds = []"
-        @neighbors="onPanelNeighbors"
-        @select-system="selectedSystemId = $event"
-      />
+        <GraphLegend />
+      </template>
+
+      <Transition name="panel-slide">
+        <SystemPanel
+          v-if="selectedSystemId"
+          :system-id="selectedSystemId"
+          @close="selectedSystemId = null; highlightedIds = []"
+          @neighbors="onPanelNeighbors"
+          @select-system="selectedSystemId = $event"
+        />
+      </Transition>
     </div>
   </div>
 </template>
+
+<style>
+.graph-canvas .vue-flow__edge-text {
+  font-family: var(--font-sans);
+}
+
+.graph-controls {
+  display: flex;
+  gap: 0.25rem;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-surface-container) 92%, transparent);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+
+.graph-controls button {
+  border: none;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  width: 2rem;
+  height: 2rem;
+}
+
+.graph-controls button:hover {
+  background: var(--color-surface-container-high);
+  color: var(--color-on-surface);
+}
+
+.graph-minimap {
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-surface-container) 92%, transparent);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+
+.panel-slide-enter-active,
+.panel-slide-leave-active {
+  transition:
+    transform 0.22s ease,
+    opacity 0.22s ease;
+}
+
+.panel-slide-enter-from,
+.panel-slide-leave-to {
+  transform: translateX(100%);
+  opacity: 0;
+}
+</style>

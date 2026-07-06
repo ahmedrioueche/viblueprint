@@ -29,7 +29,8 @@ function getClient(): AxiosInstance {
   client.interceptors.response.use(
     (response) => response,
     (error) => {
-      const status = error.response?.status ?? 500
+      const hasResponse = !!error.response
+      const status = error.response?.status ?? 0
       const body = error.response?.data as Partial<{
         message: string
         code: string
@@ -43,7 +44,7 @@ function getClient(): AxiosInstance {
 
       throw new ApiError(
         body?.message ?? 'Request failed',
-        body?.code ?? 'UNKNOWN_ERROR',
+        body?.code ?? (hasResponse ? 'UNKNOWN_ERROR' : 'NETWORK_ERROR'),
         status,
         body?.errors ?? {},
       )
