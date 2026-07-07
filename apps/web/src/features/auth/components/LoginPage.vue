@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { authApi, resolveAuthErrorKey, useAuthStore } from '@/features/auth'
@@ -19,6 +19,16 @@ const password = ref('')
 const error = ref('')
 const loading = ref(false)
 const oauthLoading = ref<'google' | 'github' | null>(null)
+
+watch(
+  () => route.query.oauth,
+  (value) => {
+    if (value === 'failed') {
+      error.value = t('auth.errors.oauthFailed')
+    }
+  },
+  { immediate: true },
+)
 
 async function onSubmit(): Promise<void> {
   error.value = ''
@@ -68,12 +78,9 @@ function onOAuth(provider: 'google' | 'github'): void {
 
     <div class="w-full">
       <header class="mb-8">
-        <h2 class="mb-2 text-[1.75rem] font-bold tracking-[-0.03em] text-on-surface">
+        <h2 class="m-0 text-[1.75rem] font-bold tracking-[-0.03em] text-on-surface">
           {{ t('auth.login.title') }}
         </h2>
-        <p class="m-0 text-[0.9375rem] leading-relaxed text-on-surface-variant">
-          {{ t('auth.login.subtitle') }}
-        </p>
       </header>
 
       <form class="flex flex-col gap-6" @submit.prevent="onSubmit">
@@ -115,7 +122,7 @@ function onOAuth(provider: 'google' | 'github'): void {
 
         <AuthDivider :label="t('auth.login.oauthDivider')" />
 
-        <div class="flex flex-col gap-2.5">
+        <div class="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2">
           <SocialAuthButton
             provider="google"
             :label="t('auth.login.google')"

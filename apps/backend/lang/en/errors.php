@@ -24,5 +24,10 @@ return [
     'invalid_onboarding_step' => 'The selected onboarding step cannot be saved via this endpoint.',
     'blueprint_not_ready' => 'The blueprint is still being generated.',
     'project_graph_not_found' => 'No architecture graph exists for this project yet.',
+    'oauth_failed' => 'We could not sign you in with GitHub. Please try again.',
+    'oauth_provider_unsupported' => 'This sign-in provider is not supported.',
+    'oauth_profile_incomplete' => 'Your GitHub profile is missing required information.',
+    'oauth_email_required' => 'GitHub did not share an email address. Make sure your GitHub account has a public email, then try again.',
+    'oauth_account_conflict' => 'This email is already linked to a different GitHub account.',
 
 ];

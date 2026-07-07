@@ -62,12 +62,9 @@ function onOAuth(provider: 'google' | 'github'): void {
 
     <div class="w-full">
       <header class="mb-8">
-        <h2 class="mb-2 text-[1.75rem] font-bold tracking-[-0.03em] text-on-surface">
+        <h2 class="m-0 text-[1.75rem] font-bold tracking-[-0.03em] text-on-surface">
           {{ t('auth.register.title') }}
         </h2>
-        <p class="m-0 text-[0.9375rem] leading-relaxed text-on-surface-variant">
-          {{ t('auth.register.subtitle') }}
-        </p>
       </header>
 
       <form class="flex flex-col gap-6" @submit.prevent="onSubmit">
@@ -138,7 +135,7 @@ function onOAuth(provider: 'google' | 'github'): void {
 
         <AuthDivider :label="t('auth.register.oauthDivider')" />
 
-        <div class="flex flex-col gap-2.5">
+        <div class="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2">
           <SocialAuthButton
             provider="google"
             :label="t('auth.register.google')"

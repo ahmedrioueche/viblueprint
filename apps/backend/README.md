@@ -158,6 +158,87 @@ AI_TIMEOUT=120
 
 Get an API key from [Google AI Studio](https://aistudio.google.com/apikey).
 
+## GitHub OAuth
+
+Sign-in with GitHub uses [Laravel Socialite](https://laravel.com/docs/socialite) on **web routes** (not `/api/v1`):
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/auth/github/redirect` | Start GitHub OAuth |
+| GET | `/auth/github/callback` | GitHub callback; redirects to the SPA with a Sanctum token |
+
+### 1. Create a GitHub OAuth App
+
+1. Open [GitHub Developer Settings → OAuth Apps](https://github.com/settings/developers)
+2. **New OAuth App**
+3. Set:
+   - **Homepage URL:** `http://localhost:5173` (or your frontend URL)
+   - **Authorization callback URL:** `http://localhost:8000/auth/github/callback` (must match `GITHUB_REDIRECT_URI`)
+4. Copy the **Client ID** and generate a **Client Secret**
+
+### 2. Configure the backend
+
+```env
+GITHUB_CLIENT_ID=your_github_client_id
+GITHUB_CLIENT_SECRET=your_github_client_secret
+GITHUB_REDIRECT_URI=http://localhost:8000/auth/github/callback
+FRONTEND_URL=http://localhost:5173
+```
+
+Run migrations after pulling:
+
+```bash
+php artisan migrate
+```
+
+### 3. Flow
+
+1. User clicks **GitHub** on `/login` or `/register`
+2. Browser goes to `/auth/github/redirect` → GitHub consent screen
+3. GitHub returns to `/auth/github/callback`
+4. Backend finds or creates the user, issues a Sanctum token, redirects to `FRONTEND_URL/auth/callback?token=...`
+5. SPA stores the token, calls `/api/v1/auth/me`, then routes to onboarding or dashboard
+
+**Note:** GitHub must share an email address. If the user hides their email on GitHub, sign-in will fail with a clear error.
+
+## Google OAuth
+
+Google sign-in uses the same Socialite web routes:
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/auth/google/redirect` | Start Google OAuth |
+| GET | `/auth/google/callback` | Google callback; redirects to the SPA with a Sanctum token |
+
+### 1. Create Google OAuth credentials
+
+1. Open [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials)
+2. Create a project (or pick an existing one)
+3. **Create credentials → OAuth client ID**
+4. Application type: **Web application**
+5. Add:
+   - **Authorized JavaScript origins:** `http://localhost:5173`
+   - **Authorized redirect URIs:** `http://localhost:8000/auth/google/callback`
+6. Copy the **Client ID** and **Client secret**
+
+If prompted, configure the OAuth consent screen first (External is fine for local dev; add your email as a test user).
+
+### 2. Configure the backend
+
+```env
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
+```
+
+Run migrations if you have not already:
+
+```bash
+php artisan migrate
+```
+
+The Google button on `/login` and `/register` already points at `/auth/google/redirect`.
+
 ## Quality
 
 ```bash
