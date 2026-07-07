@@ -23,4 +23,11 @@ export const progressStyles: Record<string, { dot: string; label: string }> = {
   not_started: { dot: 'bg-outline-variant', label: 'text-on-surface-variant' },
   in_progress: { dot: 'bg-warning', label: 'text-warning' },
   completed: { dot: 'bg-success', label: 'text-success' },
+  deferred: { dot: 'bg-outline', label: 'text-on-surface-variant' },
+}
+
+export const repoStatusStyles: Record<string, { badge: string }> = {
+  likely_done: { badge: 'bg-success/15 text-success' },
+  in_progress: { badge: 'bg-warning/15 text-warning' },
+  not_started: { badge: 'bg-surface-container-high text-on-surface-variant' },
 }

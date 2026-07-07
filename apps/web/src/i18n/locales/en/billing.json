@@ -1,0 +1,8 @@
+{
+  "title": "Billing & plan",
+  "subtitle": "Manage your subscription and usage limits.",
+  "projectsUsed": "{used} of {limit} projects used",
+  "exportFormats": "Export formats: {formats}",
+  "upgradePro": "Upgrade to Pro",
+  "sandboxPro": "Activate Pro (local sandbox)"
+}

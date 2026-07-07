@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery } from '@tanstack/vue-query'
-import { VueFlow, type NodeTypesObject } from '@vue-flow/core'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { VueFlow, type NodeDragEvent, type NodeTypesObject } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
 import { MiniMap } from '@vue-flow/minimap'
@@ -21,17 +21,35 @@ import SystemPanel from '@/features/systems/components/SystemPanel.vue'
 import BaseSkeleton from '@/shared/components/base/BaseSkeleton.vue'
 import ErrorState from '@/shared/components/composite/ErrorState.vue'
 import { useModalStore } from '@/shared/stores/useModalStore'
+import type { ArchitectureGraph } from '@/shared/types/graph'
+
+type FlowGraphNode = {
+  id: string
+  type: string
+  position: { x: number; y: number }
+  draggable?: boolean
+  data: Record<string, unknown>
+}
 
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 const modalStore = useModalStore()
+const queryClient = useQueryClient()
 
 const projectId = computed(() => Number(route.params.id))
 const categoryFilter = ref('')
 const progressFilter = ref('')
 const selectedSystemId = ref<number | null>(null)
 const highlightedIds = ref<number[]>([])
+const flowNodes = ref<FlowGraphNode[]>([])
+const graphBlueprintId = ref<number | null>(null)
+const layoutSaving = ref(false)
+const layoutSaved = ref(false)
+
+let saveTimer: ReturnType<typeof setTimeout> | null = null
+let savedTimer: ReturnType<typeof setTimeout> | null = null
+const pendingPositions = new Map<number, { x: number; y: number }>()
 
 const graphQuery = useQuery({
   queryKey: computed(() => ['projects', projectId.value, 'graph', categoryFilter.value, progressFilter.value]),
@@ -42,15 +60,6 @@ const graphQuery = useQuery({
     }),
   enabled: computed(() => Number.isFinite(projectId.value) && projectId.value > 0),
   refetchInterval: (query) => (query.state.data?.status === 'generating' ? 2000 : false),
-})
-
-const flowNodes = computed(() => {
-  const graph = graphQuery.data.value
-  if (!graph) return []
-  return graphUtils.toFlowNodes(graph.nodes, selectedSystemId.value, highlightedIds.value).map((node) => ({
-    ...node,
-    type: 'graphNode',
-  }))
 })
 
 const flowEdges = computed(() => {
@@ -79,6 +88,97 @@ const regenerateMutation = useMutation({
   },
 })
 
+const autoLayoutMutation = useMutation({
+  mutationFn: () => projectsApi.autoLayoutGraph(projectId.value),
+  onSuccess: (graph) => {
+    syncFlowNodesFromGraph(graph, false)
+    void queryClient.invalidateQueries({ queryKey: ['projects', projectId.value, 'graph'] })
+  },
+})
+
+function syncFlowNodesFromGraph(graph: ArchitectureGraph, preserveLocal = true): void {
+  const preserve = preserveLocal && graph.blueprintId === graphBlueprintId.value
+  const existingPositions: Record<string, { x: number; y: number }> = {}
+
+  if (preserve) {
+    for (const node of flowNodes.value) {
+      existingPositions[node.id] = node.position
+    }
+  }
+
+  graphBlueprintId.value = graph.blueprintId
+
+  flowNodes.value = graphUtils
+    .toFlowNodes(graph.nodes, selectedSystemId.value, highlightedIds.value)
+    .map((node) => ({
+      ...node,
+      type: 'graphNode',
+      draggable: true,
+      position: existingPositions[node.id] ?? node.position,
+    })) as FlowGraphNode[]
+}
+
+function applyNodeVisualState(): void {
+  flowNodes.value = flowNodes.value.map((node) => ({
+    ...node,
+    data: {
+      ...node.data,
+      selected: Number(node.id) === selectedSystemId.value,
+      highlighted: highlightedIds.value.includes(Number(node.id)),
+    },
+  }))
+}
+
+watch(
+  () => graphQuery.data.value,
+  (graph) => {
+    if (!graph || graph.status === 'generating' || graph.status === 'failed') {
+      return
+    }
+
+    syncFlowNodesFromGraph(graph)
+  },
+  { immediate: true },
+)
+
+watch([selectedSystemId, highlightedIds], applyNodeVisualState)
+
+function queuePositionSave(systemId: number, x: number, y: number): void {
+  pendingPositions.set(systemId, { x, y })
+  layoutSaving.value = true
+  layoutSaved.value = false
+
+  if (saveTimer) {
+    clearTimeout(saveTimer)
+  }
+
+  saveTimer = setTimeout(async () => {
+    const positions = [...pendingPositions.entries()].map(([id, position]) => ({
+      systemId: id,
+      x: position.x,
+      y: position.y,
+    }))
+    pendingPositions.clear()
+
+    try {
+      await projectsApi.updateGraphPositions(projectId.value, positions)
+      layoutSaved.value = true
+      if (savedTimer) {
+        clearTimeout(savedTimer)
+      }
+      savedTimer = setTimeout(() => {
+        layoutSaved.value = false
+      }, 2000)
+    } finally {
+      layoutSaving.value = false
+    }
+  }, 450)
+}
+
+function onNodeDragStop(event: NodeDragEvent): void {
+  queuePositionSave(Number(event.node.id), event.node.position.x, event.node.position.y)
+}
+
 function onNodeClick(event: { node: { id: string } }): void {
   selectedSystemId.value = Number(event.node.id)
 }
@@ -100,6 +200,10 @@ function handleRegenerate(): void {
     },
   })
 }
+
+function handleAutoLayout(): void {
+  autoLayoutMutation.mutate()
+}
 </script>
 
 <template>
@@ -110,9 +214,13 @@ function handleRegenerate(): void {
       :category-filter="categoryFilter"
       :progress-filter="progressFilter"
       :regenerating="regenerateMutation.isPending.value"
+      :layouting="autoLayoutMutation.isPending.value"
+      :layout-saving="layoutSaving"
+      :layout-saved="layoutSaved"
       @update:category-filter="categoryFilter = $event"
       @update:progress-filter="progressFilter = $event"
       @regenerate="handleRegenerate"
+      @auto-layout="handleAutoLayout"
     />
 
     <div class="relative min-h-0 flex-1">
@@ -131,8 +239,8 @@ function handleRegenerate(): void {
       />
       <template v-else>
         <VueFlow
+          v-model:nodes="flowNodes"
           class="graph-canvas size-full"
-          :nodes="flowNodes"
           :edges="flowEdges"
           :node-types="nodeTypes"
           :default-viewport="{ zoom: 0.85 }"
@@ -140,6 +248,7 @@ function handleRegenerate(): void {
           :max-zoom="1.5"
           fit-view-on-init
           @node-click="onNodeClick"
+          @node-drag-stop="onNodeDragStop"
           @pane-click="onPaneClick"
         >
           <Background pattern-color="var(--color-outline-variant)" :gap="24" />

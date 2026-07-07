@@ -22,6 +22,15 @@ return [
 
     'default_column_x' => 320,
 
+    'layout' => [
+        'node_width' => 220,
+        'node_height' => 110,
+        'column_gap' => 100,
+        'row_gap' => 48,
+        'start_x' => 80,
+        'start_y' => 80,
+    ],
+
     'relationship_types' => [
         'depends_on',
         'communicates_with',

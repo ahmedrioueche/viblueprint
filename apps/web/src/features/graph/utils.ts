@@ -16,6 +16,7 @@ export function toFlowNodes(
       label: node.name,
       category: node.category,
       progress: node.progress.status,
+      repoStatus: node.repoStatus,
       color: categoryColors[node.category] ?? 'var(--color-primary)',
       icon: categoryIcons[node.category] ?? 'hub',
       selected: node.id === selectedId,

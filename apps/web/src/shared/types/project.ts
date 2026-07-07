@@ -1,6 +1,7 @@
 export interface Project {
   id: number
   status: string
+  templateSlug?: string | null
   name: string
   description: string
   frontendStack: string

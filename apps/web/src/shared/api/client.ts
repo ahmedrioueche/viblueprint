@@ -83,3 +83,44 @@ export async function apiRequestWithEnvelope<T>(
 
   return response.data
 }
+
+function parseContentDispositionFilename(header: string | undefined): string | null {
+  if (!header) return null
+  const match = header.match(/filename="?([^";]+)"?/i)
+  return match?.[1] ?? null
+}
+
+export async function apiDownload(
+  url: string,
+  params?: Record<string, string>,
+): Promise<{ blob: Blob; filename: string }> {
+  const response = await getClient().get(url, {
+    params,
+    responseType: 'blob',
+  })
+
+  const contentType = String(response.headers['content-type'] ?? '')
+
+  if (contentType.includes('application/json')) {
+    const text = await response.data.text()
+    const body = JSON.parse(text) as Partial<{
+      message: string
+      code: string
+      errors: Record<string, string[]>
+    }>
+
+    throw new ApiError(
+      body.message ?? 'Request failed',
+      body.code ?? 'UNKNOWN_ERROR',
+      response.status,
+      body.errors ?? {},
+    )
+  }
+
+  const filename = parseContentDispositionFilename(response.headers['content-disposition']) ?? 'download'
+
+  return {
+    blob: response.data as Blob,
+    filename,
+  }
+}

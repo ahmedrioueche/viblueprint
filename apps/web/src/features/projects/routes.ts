@@ -38,6 +38,12 @@ export const projectsRoutes: RouteRecordRaw[] = [
     meta: { layout: 'project', requiresAuth: true },
   },
   {
+    path: '/projects/:id/blueprints/compare',
+    name: 'project-blueprints-compare',
+    component: () => import('@/features/projects/components/ProjectBlueprintComparePage.vue'),
+    meta: { layout: 'project', requiresAuth: true },
+  },
+  {
     path: '/projects/:id/blueprints',
     name: 'project-blueprints',
     component: () => import('@/features/projects/components/ProjectBlueprintsPage.vue'),
@@ -59,6 +65,16 @@ export const projectsRoutes: RouteRecordRaw[] = [
         path: 'stack',
         name: 'project-settings-stack',
         component: () => import('@/features/projects/components/ProjectSettingsTechStackPage.vue'),
+      },
+      {
+        path: 'repository',
+        name: 'project-settings-repository',
+        component: () => import('@/features/projects/components/ProjectSettingsRepositoryPage.vue'),
+      },
+      {
+        path: 'sharing',
+        name: 'project-settings-sharing',
+        component: () => import('@/features/projects/components/ProjectSettingsSharePage.vue'),
       },
       {
         path: 'danger',

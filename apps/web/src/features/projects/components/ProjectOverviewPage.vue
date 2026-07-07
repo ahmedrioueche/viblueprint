@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { projectsApi } from '@/features/projects'
 import { useStackLabels } from '@/features/projects/useStackLabels'
 import { useProjectGraph } from '@/features/projects/useProjectGraph'
+import { useBuildPlan } from '@/features/projects/useBuildPlan'
+import { useProjectHealth } from '@/features/projects/useProjectHealth'
+import type { ProjectExportFormat } from '@/shared/types/buildPlan'
 import { activeProjectKey } from '@/features/projects/context'
 import SectionCard from '@/shared/components/composite/SectionCard.vue'
 import StatCard from '@/shared/components/composite/StatCard.vue'
@@ -15,6 +18,8 @@ import StackChip from '@/shared/components/composite/StackChip.vue'
 import StatusBadge from '@/shared/components/composite/StatusBadge.vue'
 import BaseButton from '@/shared/components/base/BaseButton.vue'
 import BaseIcon from '@/shared/components/base/BaseIcon.vue'
+import BaseSkeleton from '@/shared/components/base/BaseSkeleton.vue'
+import ErrorState from '@/shared/components/composite/ErrorState.vue'
 import { useModalStore } from '@/shared/stores/useModalStore'
 import { formatDate } from '@/shared/utils/format'
 
@@ -32,9 +37,15 @@ const {
   totalSystems,
   completedSystems,
   inProgressSystems,
-  nextSystem,
-  allComplete,
 } = useProjectGraph(projectId)
+
+const {
+  nextSystem,
+  blockers,
+  allComplete,
+} = useBuildPlan(projectId, { enabled: graphReady })
+
+const { healthQuery, health, issues } = useProjectHealth(projectId, { enabled: graphReady })
 
 const blueprintsQuery = useQuery({
   queryKey: computed(() => ['projects', projectId.value, 'blueprints']),
@@ -56,6 +67,36 @@ const regenerateMutation = useMutation({
     })
   },
 })
+
+const exportMutation = useMutation({
+  mutationFn: (format: ProjectExportFormat) => projectsApi.exportProject(projectId.value, format),
+})
+
+const reviewMutation = useMutation({
+  mutationFn: () => projectsApi.requestArchitectureReview(projectId.value),
+})
+
+const copiedPrompt = ref(false)
+const showExportModal = ref(false)
+
+function handleExport(format: ProjectExportFormat): void {
+  showExportModal.value = false
+  exportMutation.mutate(format)
+}
+
+async function copyNextPrompt(): Promise<void> {
+  const prompt = nextSystem.value?.latestPrompt?.content
+  if (!prompt) return
+  await navigator.clipboard.writeText(prompt)
+  copiedPrompt.value = true
+  setTimeout(() => {
+    copiedPrompt.value = false
+  }, 2000)
+}
+
+function openExportModal(): void {
+  showExportModal.value = true
+}
 
 function handleRegenerate(): void {
   modalStore.open('regenerateBlueprint', {
@@ -111,9 +152,18 @@ function continueBuilding(): void {
             <p v-if="graphReady && allComplete" class="m-0 mt-2 text-sm font-medium text-success">
               {{ t('project.overview.allComplete') }}
             </p>
-            <p v-else-if="graphReady && nextSystem" class="m-0 mt-2 text-sm text-on-surface-variant">
+            <p v-else-if="graphReady && nextSystem && !blockers.length" class="m-0 mt-2 text-sm text-on-surface-variant">
               {{ t('project.overview.upNext') }}
               <span class="font-medium text-on-surface">{{ nextSystem.name }}</span>
+            </p>
+            <p
+              v-else-if="graphReady && nextSystem && blockers.length"
+              class="m-0 mt-2 text-sm text-warning"
+            >
+              {{ t('project.overview.upNext') }}
+              <span class="font-medium text-on-surface">{{ nextSystem.name }}</span>
+              —
+              {{ t('project.overview.blockedBy', { system: blockers[0]?.name ?? '' }) }}
             </p>
             <p v-else-if="graphGenerating" class="m-0 mt-2 text-sm text-on-surface-variant">
               {{ t('project.overview.notReady') }}
@@ -126,6 +176,14 @@ function continueBuilding(): void {
 
         <div class="flex flex-wrap items-center gap-2">
           <BaseButton
+            v-if="graphReady && nextSystem?.latestPrompt?.content"
+            variant="secondary"
+            @click="copyNextPrompt"
+          >
+            <BaseIcon :name="copiedPrompt ? 'check' : 'content_copy'" :size="18" />
+            {{ copiedPrompt ? t('common.copied') : t('project.overview.copyNextPrompt') }}
+          </BaseButton>
+          <BaseButton
             v-if="graphReady"
             variant="primary"
             @click="continueBuilding"
@@ -137,6 +195,17 @@ function continueBuilding(): void {
             <BaseIcon name="account_tree" :size="18" />
             {{ t('project.overview.openGraph') }}
           </BaseButton>
+          <div v-if="graphReady" class="flex flex-wrap gap-2">
+            <BaseButton
+              variant="secondary"
+              size="sm"
+              :loading="exportMutation.isPending.value"
+              @click="openExportModal"
+            >
+              <BaseIcon name="download" :size="18" />
+              {{ t('project.overview.export') }}
+            </BaseButton>
+          </div>
           <BaseButton
             v-if="graphFailed"
             variant="secondary"
@@ -193,6 +262,69 @@ function continueBuilding(): void {
           </div>
         </SectionCard>
 
+        <SectionCard :title="t('health.title')">
+          <BaseSkeleton v-if="healthQuery.isLoading.value" :lines="3" />
+          <ErrorState
+            v-else-if="healthQuery.isError.value"
+            :title="t('common.retry')"
+            @retry="healthQuery.refetch()"
+          />
+          <div v-else-if="health" class="flex flex-col gap-4">
+            <div class="flex items-center gap-4">
+              <ProgressRing :value="health.score" :max="100" />
+              <div>
+                <p class="text-section-title m-0">{{ health.score }}/100</p>
+                <p class="text-body m-0 text-sm text-on-surface-variant">
+                  {{ t(`health.grade.${health.grade}`) }}
+                </p>
+              </div>
+            </div>
+            <ul v-if="issues.length" class="m-0 flex list-none flex-col gap-2 p-0">
+              <li
+                v-for="issue in issues"
+                :key="issue.code + (issue.systemId ?? '')"
+                class="rounded-lg border border-outline-variant bg-surface-container-high px-3 py-2 text-sm"
+              >
+                <span
+                  class="mr-2 inline-block rounded px-1.5 py-0.5 text-[0.6875rem] font-semibold uppercase"
+                  :class="{
+                    'bg-danger/15 text-danger': issue.severity === 'high',
+                    'bg-warning/15 text-warning': issue.severity === 'medium',
+                    'bg-surface-container text-on-surface-variant': issue.severity === 'low',
+                  }"
+                >
+                  {{ issue.severity }}
+                </span>
+                {{ issue.message }}
+                <BaseButton
+                  v-if="issue.systemId"
+                  variant="secondary"
+                  size="sm"
+                  class="ml-2 mt-2"
+                  @click="router.push({ name: 'project-system-detail', params: { id: projectId, systemId: issue.systemId } })"
+                >
+                  {{ t('health.viewSystem') }}
+                </BaseButton>
+              </li>
+            </ul>
+            <p v-else class="text-body m-0 text-sm text-success">{{ t('health.noIssues') }}</p>
+            <BaseButton
+              variant="secondary"
+              size="sm"
+              :loading="reviewMutation.isPending.value"
+              @click="reviewMutation.mutate()"
+            >
+              {{ t('project.overview.aiReview') }}
+            </BaseButton>
+            <div v-if="reviewMutation.data.value" class="rounded-lg border border-outline-variant bg-surface-container-high p-4 text-sm">
+              <p class="m-0 font-medium text-on-surface">{{ reviewMutation.data.value.summary }}</p>
+              <ul v-if="reviewMutation.data.value.recommendations.length" class="mt-3 mb-0 pl-4">
+                <li v-for="item in reviewMutation.data.value.recommendations" :key="item">{{ item }}</li>
+              </ul>
+            </div>
+          </div>
+        </SectionCard>
+
         <SectionCard :title="t('project.overview.latestBlueprint')">
           <div v-if="latestBlueprint" class="flex flex-col gap-3">
             <div class="flex items-center justify-between gap-3">
@@ -217,6 +349,28 @@ function continueBuilding(): void {
           </div>
           <p v-else class="text-body m-0">{{ t('project.blueprints.empty') }}</p>
         </SectionCard>
+      </div>
+    </div>
+
+    <div
+      v-if="showExportModal"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      @click.self="showExportModal = false"
+    >
+      <div class="w-full max-w-md rounded-2xl border border-outline-variant bg-surface-container p-6 shadow-elevated">
+        <h2 class="text-section-title m-0">{{ t('project.overview.exportTitle') }}</h2>
+        <p class="text-body mt-2 text-on-surface-variant">{{ t('project.overview.exportSubtitle') }}</p>
+        <div class="mt-4 flex flex-col gap-2">
+          <BaseButton variant="secondary" :loading="exportMutation.isPending.value" @click="handleExport('markdown')">
+            {{ t('project.overview.exportMarkdown') }}
+          </BaseButton>
+          <BaseButton variant="secondary" :loading="exportMutation.isPending.value" @click="handleExport('json')">
+            {{ t('project.overview.exportJson') }}
+          </BaseButton>
+          <BaseButton variant="primary" :loading="exportMutation.isPending.value" @click="handleExport('zip')">
+            {{ t('project.overview.exportZip') }}
+          </BaseButton>
+        </div>
       </div>
     </div>
   </div>

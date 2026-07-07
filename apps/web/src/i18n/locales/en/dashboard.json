@@ -10,6 +10,12 @@
   "newProject": "New project",
   "browseProjects": "View all",
   "recentProjects": "Recent projects",
+  "health": {
+    "title": "Architecture health"
+  },
+  "marketplace": {
+    "title": "Featured templates"
+  },
   "empty": {
     "title": "No projects yet",
     "message": "Describe your app idea and ViBlueprint will map the systems you need — before you write a single prompt."

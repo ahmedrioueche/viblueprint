@@ -1,0 +1,12 @@
+{
+  "title": "Architecture health",
+  "scoreLabel": "Health score",
+  "grade": {
+    "excellent": "Excellent",
+    "good": "Good",
+    "fair": "Fair",
+    "needs_attention": "Needs attention"
+  },
+  "noIssues": "No issues detected for this blueprint.",
+  "viewSystem": "View system"
+}

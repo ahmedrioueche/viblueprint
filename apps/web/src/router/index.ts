@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { authRoutes } from '@/features/auth/routes'
+import { demoRoutes } from '@/features/demo/routes'
+import { shareRoutes } from '@/features/share/routes'
 import { onboardingRoutes } from '@/features/onboarding/routes'
 import { projectsRoutes } from '@/features/projects/routes'
 import { dashboardRoutes } from '@/features/dashboard/routes'
@@ -19,6 +21,8 @@ export const router = createRouter({
       },
     },
     ...authRoutes,
+    ...shareRoutes,
+    ...demoRoutes,
     ...onboardingRoutes,
     ...dashboardRoutes,
     ...settingsRoutes,
@@ -35,6 +39,10 @@ export const router = createRouter({
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
 
+  if (to.meta.public) {
+    return true
+  }
+
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
@@ -49,6 +57,7 @@ router.beforeEach(async (to) => {
   if (
     auth.isAuthenticated &&
     auth.onboardingStatus !== 'completed' &&
+    !to.meta.public &&
     !to.path.startsWith('/onboarding') &&
     to.name !== 'login' &&
     to.name !== 'register'

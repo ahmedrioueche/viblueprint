@@ -1,0 +1,12 @@
+{
+  "banner": "Read-only shared blueprint",
+  "invalid": "This share link is invalid or has expired.",
+  "settings": {
+    "title": "Share links",
+    "subtitle": "Anyone with the link can view the architecture graph (read-only).",
+    "create": "Create share link",
+    "active": "Active",
+    "revoked": "Revoked",
+    "revoke": "Revoke link"
+  }
+}

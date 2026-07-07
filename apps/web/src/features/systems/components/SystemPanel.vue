@@ -3,9 +3,12 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { systemsApi } from '@/features/systems'
+import { createSystemComment, fetchSystemComments } from '@/features/share/api'
 import { categoryIcons } from '@/features/graph/constants'
+import type { ImplementationPath } from '@/shared/types/system'
 import BaseButton from '@/shared/components/base/BaseButton.vue'
 import BaseBadge from '@/shared/components/base/BaseBadge.vue'
+import BaseChip from '@/shared/components/base/BaseChip.vue'
 import BaseIcon from '@/shared/components/base/BaseIcon.vue'
 import ProgressSegment from '@/shared/components/base/ProgressSegment.vue'
 import BaseSkeleton from '@/shared/components/base/BaseSkeleton.vue'
@@ -28,7 +31,25 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const queryClient = useQueryClient()
 const notes = ref('')
-const status = ref<'not_started' | 'in_progress' | 'completed'>('not_started')
+const status = ref<'not_started' | 'in_progress' | 'completed' | 'deferred'>('not_started')
+const implementationPath = ref<ImplementationPath>('mvp')
+const copiedEditor = ref(false)
+const copiedCursor = ref(false)
+const commentBody = ref('')
+
+const commentsQuery = useQuery({
+  queryKey: computed(() => ['systems', props.systemId, 'comments']),
+  queryFn: () => fetchSystemComments(props.systemId),
+  enabled: computed(() => props.systemId > 0),
+})
+
+const commentMutation = useMutation({
+  mutationFn: () => createSystemComment(props.systemId, commentBody.value),
+  onSuccess: () => {
+    commentBody.value = ''
+    queryClient.invalidateQueries({ queryKey: ['systems', props.systemId, 'comments'] })
+  },
+})
 
 const systemQuery = useQuery({
   queryKey: computed(() => ['systems', props.systemId]),
@@ -36,8 +57,8 @@ const systemQuery = useQuery({
 })
 
 const promptsQuery = useQuery({
-  queryKey: computed(() => ['systems', props.systemId, 'prompts']),
-  queryFn: () => systemsApi.fetchPrompts(props.systemId),
+  queryKey: computed(() => ['systems', props.systemId, 'prompts', implementationPath.value]),
+  queryFn: () => systemsApi.fetchPrompts(props.systemId, implementationPath.value),
 })
 
 watch(
@@ -64,9 +85,17 @@ const progressMutation = useMutation({
 })
 
 const promptMutation = useMutation({
-  mutationFn: () => systemsApi.generatePrompt(props.systemId),
+  mutationFn: () => systemsApi.generatePrompt(props.systemId, implementationPath.value),
   onSuccess: () => {
     queryClient.invalidateQueries({ queryKey: ['systems', props.systemId, 'prompts'] })
+  },
+})
+
+const deferMutation = useMutation({
+  mutationFn: () => systemsApi.deferSystem(props.systemId),
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['systems', props.systemId] })
+    queryClient.invalidateQueries({ queryKey: ['projects'] })
   },
 })
 
@@ -88,6 +117,12 @@ const progressOptions = computed(() => [
   { value: 'not_started', label: t('graph.progress.not_started') },
   { value: 'in_progress', label: t('graph.progress.in_progress') },
   { value: 'completed', label: t('graph.progress.completed') },
+  { value: 'deferred', label: t('graph.progress.deferred') },
+])
+
+const pathOptions = computed(() => [
+  { value: 'mvp' as const, label: t('systems.panel.pathMvp') },
+  { value: 'production' as const, label: t('systems.panel.pathProduction') },
 ])
 
 const categoryIcon = computed(
@@ -97,6 +132,29 @@ const categoryIcon = computed(
 function onStatusChange(value: string): void {
   status.value = value as typeof status.value
   progressMutation.mutate()
+}
+
+async function copyForEditor(): Promise<void> {
+  const system = systemQuery.data.value
+  const prompt = latestPrompt.value
+  if (!system || !prompt) return
+  await navigator.clipboard.writeText(systemsApi.buildEditorContext(system, prompt))
+  copiedEditor.value = true
+  setTimeout(() => {
+    copiedEditor.value = false
+  }, 2000)
+}
+
+function openInCursor(): void {
+  const system = systemQuery.data.value
+  const prompt = latestPrompt.value
+  if (!system || !prompt) return
+  const text = systemsApi.buildEditorContext(system, prompt)
+  window.open(`cursor://anysphere.cursor-deeplink/prompt?text=${encodeURIComponent(text)}`, '_blank')
+  copiedCursor.value = true
+  setTimeout(() => {
+    copiedCursor.value = false
+  }, 2000)
 }
 
 const fieldClasses = 'field-control mt-2 w-full px-3 py-2 text-sm'
@@ -172,15 +230,60 @@ const fieldClasses = 'field-control mt-2 w-full px-3 py-2 text-sm'
           rows="3"
           @blur="progressMutation.mutate()"
         />
+        <BaseButton
+          variant="secondary"
+          size="sm"
+          class="mt-3"
+          :loading="deferMutation.isPending.value"
+          @click="deferMutation.mutate()"
+        >
+          {{ t('systems.panel.defer') }}
+        </BaseButton>
       </section>
 
       <section class="flex flex-col gap-3">
         <h3 class="text-section-title m-0">{{ t('systems.panel.prompts') }}</h3>
+        <div class="flex flex-wrap gap-2">
+          <BaseChip
+            v-for="option in pathOptions"
+            :key="option.value"
+            :active="implementationPath === option.value"
+            @click="implementationPath = option.value"
+          >
+            {{ option.label }}
+          </BaseChip>
+        </div>
         <BaseButton variant="primary" size="sm" :loading="promptMutation.isPending.value" @click="promptMutation.mutate()">
           <BaseIcon name="auto_awesome" :size="16" />
           {{ t('systems.panel.generatePrompt') }}
         </BaseButton>
         <PromptBlock v-if="latestPrompt" :content="latestPrompt" />
+        <BaseButton v-if="latestPrompt" variant="secondary" size="sm" @click="copyForEditor">
+          <BaseIcon :name="copiedEditor ? 'check' : 'terminal'" :size="16" />
+          {{ copiedEditor ? t('common.copied') : t('systems.panel.copyForEditor') }}
+        </BaseButton>
+        <BaseButton v-if="latestPrompt" variant="secondary" size="sm" @click="openInCursor">
+          <BaseIcon :name="copiedCursor ? 'check' : 'open_in_new'" :size="16" />
+          {{ copiedCursor ? t('common.copied') : t('systems.panel.openInCursor') }}
+        </BaseButton>
+      </section>
+
+      <section class="flex flex-col gap-3">
+        <h3 class="text-section-title m-0">{{ t('systems.panel.comments') }}</h3>
+        <ul v-if="commentsQuery.data.value?.length" class="m-0 flex list-none flex-col gap-2 p-0">
+          <li
+            v-for="comment in commentsQuery.data.value"
+            :key="comment.id"
+            class="rounded-lg border border-outline-variant bg-surface-container-high px-3 py-2 text-sm"
+          >
+            <p class="m-0 font-medium text-on-surface">{{ comment.author.name }}</p>
+            <p class="m-0 mt-1 text-on-surface-variant">{{ comment.body }}</p>
+          </li>
+        </ul>
+        <textarea v-model="commentBody" :class="fieldClasses" rows="2" :placeholder="t('systems.panel.commentPlaceholder')" />
+        <BaseButton variant="secondary" size="sm" :loading="commentMutation.isPending.value" @click="commentMutation.mutate()">
+          {{ t('systems.panel.addComment') }}
+        </BaseButton>
       </section>
     </div>
   </aside>

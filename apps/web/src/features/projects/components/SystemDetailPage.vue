@@ -24,7 +24,7 @@ const systemId = computed(() => Number(route.params.systemId))
 
 const copied = ref(false)
 const notes = ref('')
-const status = ref<'not_started' | 'in_progress' | 'completed'>('not_started')
+const status = ref<'not_started' | 'in_progress' | 'completed' | 'deferred'>('not_started')
 
 const systemQuery = useQuery({
   queryKey: computed(() => ['systems', systemId.value]),

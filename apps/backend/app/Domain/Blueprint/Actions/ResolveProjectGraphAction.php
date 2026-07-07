@@ -8,6 +8,7 @@ use App\Domain\Blueprint\Enums\BlueprintStatus;
 use App\Domain\Blueprint\Exceptions\ProjectGraphNotFoundException;
 use App\Domain\Blueprint\Models\Blueprint;
 use App\Domain\Blueprint\Services\GraphViewBuilder;
+use App\Domain\Repository\Services\RepositoryGraphOverlayService;
 use App\Domain\Project\Models\Project;
 use App\Models\User;
 
@@ -18,6 +19,7 @@ final class ResolveProjectGraphAction
 {
     public function __construct(
         private readonly GraphViewBuilder $graphViewBuilder,
+        private readonly RepositoryGraphOverlayService $repositoryGraphOverlayService,
     ) {}
 
     /**
@@ -29,6 +31,9 @@ final class ResolveProjectGraphAction
         ?string $categoryFilter = null,
         ?string $progressFilter = null,
     ): array {
+        $project->loadMissing('repository');
+        $repoOverlay = $this->repositoryGraphOverlayService->overlayForRepository($project->repository);
+
         $latestCompleted = Blueprint::query()
             ->where('project_id', $project->id)
             ->where('status', BlueprintStatus::Completed)
@@ -41,6 +46,7 @@ final class ResolveProjectGraphAction
                 $user->id,
                 $categoryFilter,
                 $progressFilter,
+                $repoOverlay,
             );
         }
 
@@ -58,9 +64,9 @@ final class ResolveProjectGraphAction
         }
 
         if ($latestBlueprint->status === BlueprintStatus::Failed) {
-            return $this->graphViewBuilder->build($latestBlueprint, $user->id, $categoryFilter, $progressFilter);
+            return $this->graphViewBuilder->build($latestBlueprint, $user->id, $categoryFilter, $progressFilter, $repoOverlay);
         }
 
-        return $this->graphViewBuilder->build($latestBlueprint, $user->id, $categoryFilter, $progressFilter);
+        return $this->graphViewBuilder->build($latestBlueprint, $user->id, $categoryFilter, $progressFilter, $repoOverlay);
     }
 }

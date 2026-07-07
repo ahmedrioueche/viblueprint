@@ -16,6 +16,7 @@ final class ProjectResource extends ApiResource
         return [
             'id' => $this->id,
             'status' => $this->status->value,
+            'templateSlug' => $this->template_slug,
             'name' => $this->name,
             'description' => $this->description,
             'frontendStack' => $this->frontend_stack?->value,

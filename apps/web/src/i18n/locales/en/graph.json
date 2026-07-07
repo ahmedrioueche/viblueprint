@@ -30,9 +30,17 @@
     "confirm": "Regenerate",
     "action": "Regenerate"
   },
+  "autoLayout": {
+    "action": "Auto layout"
+  },
+  "layout": {
+    "saving": "Saving layout…",
+    "saved": "Layout saved"
+  },
   "progress": {
     "not_started": "Not started",
     "in_progress": "In progress",
-    "completed": "Completed"
+    "completed": "Completed",
+    "deferred": "Deferred"
   }
 }

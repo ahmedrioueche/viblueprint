@@ -23,6 +23,7 @@ final class GraphViewBuilder
         ?int $userId = null,
         ?string $categoryFilter = null,
         ?string $progressFilter = null,
+        array $repoStatusBySystemId = [],
     ): array {
         $blueprint->loadMissing('project');
 
@@ -51,6 +52,7 @@ final class GraphViewBuilder
                 $system,
                 $outgoingCounts[$system->id] ?? 0,
                 $incomingCounts[$system->id] ?? 0,
+                $repoStatusBySystemId[$system->id] ?? null,
             ))
             ->values()
             ->all();
@@ -80,6 +82,7 @@ final class GraphViewBuilder
                 'edgeCount' => count($edges),
                 'bounds' => $this->computeBounds($nodes),
                 'categories' => $this->categoryMeta(),
+                'repositoryLinked' => $repoStatusBySystemId !== [],
             ],
         ];
     }
@@ -171,8 +174,12 @@ final class GraphViewBuilder
         return $counts;
     }
 
-    private function mapNode(System $system, int $outgoingCount, int $incomingCount): array
-    {
+    private function mapNode(
+        System $system,
+        int $outgoingCount,
+        int $incomingCount,
+        ?string $repoStatus = null,
+    ): array {
         return [
             'id' => $system->id,
             'slug' => $system->slug,
@@ -186,6 +193,7 @@ final class GraphViewBuilder
                 'status' => $system->progress?->status?->value ?? 'not_started',
                 'notes' => $system->progress?->notes,
             ],
+            'repoStatus' => $repoStatus,
             'outgoingCount' => $outgoingCount,
             'incomingCount' => $incomingCount,
         ];

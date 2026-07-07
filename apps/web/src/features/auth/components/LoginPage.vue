@@ -104,12 +104,12 @@ function onOAuth(provider: 'google' | 'github'): void {
               :placeholder="t('auth.login.passwordPlaceholder')"
               required
             />
-            <a
+            <RouterLink
               class="self-end text-[0.8125rem] font-medium text-primary no-underline transition hover:underline hover:opacity-85"
-              href="#"
+              :to="{ name: 'forgot-password' }"
             >
               {{ t('auth.login.forgot') }}
-            </a>
+            </RouterLink>
           </div>
         </div>
 
@@ -144,6 +144,12 @@ function onOAuth(provider: 'google' | 'github'): void {
         {{ t('auth.login.noAccount') }}
         <RouterLink class="ml-1 font-semibold text-primary no-underline hover:underline" to="/register">
           {{ t('auth.login.registerLink') }}
+        </RouterLink>
+      </p>
+
+      <p class="mt-3 text-center text-[0.875rem] text-on-surface-variant">
+        <RouterLink class="font-medium text-primary no-underline hover:underline" to="/demo">
+          {{ t('auth.login.viewDemo') }}
         </RouterLink>
       </p>
     </div>

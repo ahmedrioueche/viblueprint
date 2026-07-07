@@ -17,11 +17,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'user_id',
     'status',
+    'template_slug',
     'name',
     'description',
     'frontend_stack',
@@ -77,6 +79,11 @@ class Project extends Model
     public function blueprints(): HasMany
     {
         return $this->hasMany(Blueprint::class)->orderByDesc('version');
+    }
+
+    public function repository(): HasOne
+    {
+        return $this->hasOne(\App\Domain\Repository\Models\ProjectRepository::class);
     }
 
     protected static function newFactory(): ProjectFactory

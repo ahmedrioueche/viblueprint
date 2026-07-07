@@ -4,7 +4,7 @@ export interface GraphNodePosition {
 }
 
 export interface GraphNodeProgress {
-  status: 'not_started' | 'in_progress' | 'completed'
+  status: 'not_started' | 'in_progress' | 'completed' | 'deferred'
   notes: string | null
 }
 
@@ -17,6 +17,7 @@ export interface GraphNode {
   progress: GraphNodeProgress
   outgoingCount: number
   incomingCount: number
+  repoStatus?: 'likely_done' | 'in_progress' | 'not_started' | null
 }
 
 export interface GraphEdge {
@@ -36,6 +37,7 @@ export interface GraphMeta {
     maxY: number
   } | null
   categories: Array<{ value: string; label: string }>
+  repositoryLinked?: boolean
 }
 
 export interface ArchitectureGraph {

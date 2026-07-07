@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'status',
     'status_message',
     'generated_at',
+    'is_reference',
 ])]
 class Blueprint extends Model
 {
@@ -33,6 +34,7 @@ class Blueprint extends Model
         return [
             'status' => BlueprintStatus::class,
             'generated_at' => 'datetime',
+            'is_reference' => 'boolean',
         ];
     }
 

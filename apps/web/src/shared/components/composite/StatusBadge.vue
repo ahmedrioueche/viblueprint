@@ -22,6 +22,8 @@ const variant = computed<'neutral' | 'success' | 'warning' | 'danger' | 'primary
     case 'generating':
     case 'in_progress':
       return 'warning'
+    case 'deferred':
+      return 'neutral'
     default:
       return 'neutral'
   }

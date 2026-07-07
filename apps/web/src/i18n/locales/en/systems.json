@@ -11,6 +11,14 @@
     "notes": "Notes",
     "prompts": "AI prompts",
     "generatePrompt": "Generate prompt",
-    "history": "Prompt history"
+    "history": "Prompt history",
+    "pathMvp": "Minimal MVP",
+    "pathProduction": "Production-ready",
+    "defer": "Defer this system",
+    "copyForEditor": "Copy for editor",
+    "openInCursor": "Open in Cursor",
+    "comments": "Comments",
+    "commentPlaceholder": "Leave a note for collaborators…",
+    "addComment": "Add comment"
   }
 }

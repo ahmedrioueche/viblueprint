@@ -16,6 +16,7 @@ final class PromptResource extends ApiResource
         return [
             'id' => $this->id,
             'systemId' => $this->system_id,
+            'implementationPath' => $this->implementation_path,
             'content' => $this->content,
             'stackContext' => $this->stack_context,
             'createdAt' => $this->created_at?->toIso8601String(),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Prompt\Services;
 
 use App\Domain\Blueprint\Models\System;
+use App\Domain\Prompt\Enums\ImplementationPath;
 use App\Domain\Prompt\Models\GeneratedPrompt;
 use App\Models\User;
 use App\Support\Ai\AiClientInterface;
@@ -18,7 +19,7 @@ final class PromptGeneratorService
         private readonly AiClientInterface $aiClient,
     ) {}
 
-    public function generate(User $user, System $system): GeneratedPrompt
+    public function generate(User $user, System $system, ImplementationPath $path = ImplementationPath::Mvp): GeneratedPrompt
     {
         $system->loadMissing([
             'blueprint.project',
@@ -36,7 +37,7 @@ final class PromptGeneratorService
             ->values()
             ->all();
 
-        $prompt = $this->buildPrompt($system, $project, $relatedSystems);
+        $prompt = $this->buildPrompt($system, $project, $relatedSystems, $path);
         $content = $this->aiClient->chat([
             ['role' => 'user', 'content' => $prompt],
         ], ['temperature' => 0.5]);
@@ -45,6 +46,7 @@ final class PromptGeneratorService
             'system_id' => $system->id,
             'user_id' => $user->id,
             'content' => trim($content),
+            'implementation_path' => $path->value,
             'stack_context' => [
                 'frontendStack' => $project->frontend_stack->value,
                 'backendStack' => $project->backend_stack->value,
@@ -58,12 +60,23 @@ final class PromptGeneratorService
     /**
      * @param  list<string>  $relatedSystems
      */
-    private function buildPrompt(System $system, \App\Domain\Project\Models\Project $project, array $relatedSystems): string
-    {
+    private function buildPrompt(
+        System $system,
+        \App\Domain\Project\Models\Project $project,
+        array $relatedSystems,
+        ImplementationPath $path,
+    ): string {
         $related = $relatedSystems === [] ? 'None' : implode(', ', $relatedSystems);
+        $pathGuidance = match ($path) {
+            ImplementationPath::Mvp => 'Target a minimal MVP slice: smallest working implementation, defer nice-to-haves, keep scope tight.',
+            ImplementationPath::Production => 'Target production readiness: tests, error handling, observability, security hardening, and operational concerns.',
+        };
 
         return <<<PROMPT
 Generate a focused implementation prompt for an AI coding assistant (Cursor, Claude Code, or ChatGPT).
+
+Implementation path: {$path->value}
+{$pathGuidance}
 
 Project: {$project->name}
 Description: {$project->description}

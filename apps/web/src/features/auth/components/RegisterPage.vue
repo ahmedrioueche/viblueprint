@@ -159,6 +159,12 @@ function onOAuth(provider: 'google' | 'github'): void {
           {{ t('auth.register.loginLink') }}
         </RouterLink>
       </p>
+
+      <p class="mt-3 text-center text-[0.875rem] text-on-surface-variant">
+        <RouterLink class="font-medium text-primary no-underline hover:underline" to="/demo">
+          {{ t('auth.register.viewDemo') }}
+        </RouterLink>
+      </p>
     </div>
   </div>
 </template>

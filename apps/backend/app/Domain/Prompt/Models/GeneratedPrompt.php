@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'user_id',
     'content',
     'stack_context',
+    'implementation_path',
 ])]
 class GeneratedPrompt extends Model
 {
@@ -27,6 +28,7 @@ class GeneratedPrompt extends Model
     {
         return [
             'stack_context' => 'array',
+            'implementation_path' => \App\Domain\Prompt\Enums\ImplementationPath::class,
             'created_at' => 'datetime',
         ];
     }

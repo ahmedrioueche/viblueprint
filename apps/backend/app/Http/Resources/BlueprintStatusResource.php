@@ -21,6 +21,7 @@ final class BlueprintStatusResource extends ApiResource
             'statusMessage' => $this->status_message,
             'generatedAt' => $this->generated_at?->toIso8601String(),
             'createdAt' => $this->created_at?->toIso8601String(),
+            'isReference' => (bool) $this->is_reference,
         ];
     }
 }

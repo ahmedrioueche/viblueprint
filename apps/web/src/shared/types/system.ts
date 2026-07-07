@@ -22,14 +22,17 @@ export interface SystemDetail {
   relatedSystems: SystemRelation[]
   neighborIds: number[]
   progress: {
-    status: 'not_started' | 'in_progress' | 'completed'
+    status: 'not_started' | 'in_progress' | 'completed' | 'deferred'
     notes: string | null
   }
 }
 
+export type ImplementationPath = 'mvp' | 'production'
+
 export interface GeneratedPrompt {
   id: number
   systemId: number
+  implementationPath?: ImplementationPath
   content: string
   createdAt: string
 }

@@ -1,0 +1,234 @@
+{
+  "project": {
+    "name": "TaskFlow SaaS",
+    "description": "A team task management app with authentication, billing, and email notifications.",
+    "frontendStack": "vue",
+    "backendStack": "laravel",
+    "databaseStack": "postgresql"
+  },
+  "graph": {
+    "blueprintId": 0,
+    "projectId": 0,
+    "version": 1,
+    "status": "completed",
+    "statusMessage": null,
+    "nodes": [
+      {
+        "id": 1,
+        "slug": "postgresql-database",
+        "name": "PostgreSQL Database",
+        "category": "database",
+        "position": { "x": 560, "y": 80 },
+        "progress": { "status": "completed", "notes": "Schema migrated and seeded." },
+        "outgoingCount": 0,
+        "incomingCount": 1
+      },
+      {
+        "id": 2,
+        "slug": "api-layer",
+        "name": "API Layer",
+        "category": "backend",
+        "position": { "x": 320, "y": 80 },
+        "progress": { "status": "completed", "notes": "REST endpoints scaffolded." },
+        "outgoingCount": 1,
+        "incomingCount": 5
+      },
+      {
+        "id": 3,
+        "slug": "authentication",
+        "name": "Authentication",
+        "category": "backend",
+        "position": { "x": 320, "y": 200 },
+        "progress": { "status": "in_progress", "notes": "Sanctum tokens wired; OAuth next." },
+        "outgoingCount": 1,
+        "incomingCount": 3
+      },
+      {
+        "id": 4,
+        "slug": "frontend-app",
+        "name": "Frontend App",
+        "category": "frontend",
+        "position": { "x": 80, "y": 200 },
+        "progress": { "status": "not_started", "notes": null },
+        "outgoingCount": 2,
+        "incomingCount": 0
+      },
+      {
+        "id": 5,
+        "slug": "stripe-billing",
+        "name": "Stripe Billing",
+        "category": "backend",
+        "position": { "x": 320, "y": 320 },
+        "progress": { "status": "not_started", "notes": null },
+        "outgoingCount": 2,
+        "incomingCount": 0
+      },
+      {
+        "id": 6,
+        "slug": "email-notifications",
+        "name": "Email Notifications",
+        "category": "infrastructure",
+        "position": { "x": 440, "y": 320 },
+        "progress": { "status": "not_started", "notes": null },
+        "outgoingCount": 1,
+        "incomingCount": 0
+      }
+    ],
+    "edges": [
+      { "id": 1, "sourceSystemId": 2, "targetSystemId": 1, "relationshipType": "depends_on" },
+      { "id": 2, "sourceSystemId": 3, "targetSystemId": 2, "relationshipType": "depends_on" },
+      { "id": 3, "sourceSystemId": 4, "targetSystemId": 2, "relationshipType": "depends_on" },
+      { "id": 4, "sourceSystemId": 4, "targetSystemId": 3, "relationshipType": "depends_on" },
+      { "id": 5, "sourceSystemId": 5, "targetSystemId": 2, "relationshipType": "depends_on" },
+      { "id": 6, "sourceSystemId": 5, "targetSystemId": 3, "relationshipType": "depends_on" },
+      { "id": 7, "sourceSystemId": 6, "targetSystemId": 2, "relationshipType": "depends_on" }
+    ],
+    "meta": {
+      "nodeCount": 6,
+      "edgeCount": 7,
+      "bounds": { "minX": 80, "minY": 80, "maxX": 560, "maxY": 320 },
+      "categories": [
+        { "value": "frontend", "label": "Frontend" },
+        { "value": "backend", "label": "Backend" },
+        { "value": "database", "label": "Database" },
+        { "value": "infrastructure", "label": "Infrastructure" }
+      ]
+    }
+  },
+  "systems": [
+    {
+      "id": 1,
+      "projectId": 0,
+      "blueprintId": 0,
+      "version": 1,
+      "slug": "postgresql-database",
+      "name": "PostgreSQL Database",
+      "category": "database",
+      "what": "The primary relational store for users, teams, tasks, subscriptions, and audit logs.",
+      "why": "PostgreSQL gives strong consistency, JSON columns for flexible metadata, and mature tooling for migrations and backups.",
+      "when": "Set up first — every other system reads or writes data through the API layer.",
+      "connections": "The API Layer connects via Eloquent models. Stripe webhooks and email jobs write subscription and notification records.",
+      "implementation": "Create migrations for users, teams, tasks, and subscriptions. Add indexes on foreign keys and status columns. Configure daily backups and connection pooling.",
+      "position": { "x": 560, "y": 80 },
+      "dependencies": [],
+      "relatedSystems": [{ "id": 2, "name": "API Layer", "relationshipType": "depends_on" }],
+      "neighborIds": [2],
+      "progress": { "status": "completed", "notes": "Schema migrated and seeded." },
+      "samplePrompt": "Create Laravel migrations for a TaskFlow SaaS: users, teams, team_user pivot, tasks (title, status, assignee_id, due_at), and subscriptions (stripe_id, status). Add foreign keys and indexes."
+    },
+    {
+      "id": 2,
+      "projectId": 0,
+      "blueprintId": 0,
+      "version": 1,
+      "slug": "api-layer",
+      "name": "API Layer",
+      "category": "backend",
+      "what": "REST API exposing projects, tasks, teams, and billing endpoints consumed by the Vue frontend.",
+      "why": "A dedicated API boundary keeps business logic testable and lets you add mobile or third-party clients later.",
+      "when": "After the database schema exists. Authentication and billing plug into these routes.",
+      "connections": "Depends on PostgreSQL. Authentication middleware guards protected routes. Stripe and email services are invoked from controllers or queued jobs.",
+      "implementation": "Use Laravel API resources, form requests for validation, and policy classes for authorization. Version routes under /api/v1.",
+      "position": { "x": 320, "y": 80 },
+      "dependencies": [{ "id": 1, "name": "PostgreSQL Database", "relationshipType": "depends_on" }],
+      "relatedSystems": [
+        { "id": 3, "name": "Authentication", "relationshipType": "depends_on" },
+        { "id": 4, "name": "Frontend App", "relationshipType": "depends_on" },
+        { "id": 5, "name": "Stripe Billing", "relationshipType": "depends_on" },
+        { "id": 6, "name": "Email Notifications", "relationshipType": "depends_on" }
+      ],
+      "neighborIds": [1, 3, 4, 5, 6],
+      "progress": { "status": "completed", "notes": "REST endpoints scaffolded." },
+      "samplePrompt": "Scaffold a Laravel API for TaskFlow: CRUD for tasks and teams, paginated list endpoints, API resources, and Form Request validation. Use Sanctum-ready route groups."
+    },
+    {
+      "id": 3,
+      "projectId": 0,
+      "blueprintId": 0,
+      "version": 1,
+      "slug": "authentication",
+      "name": "Authentication",
+      "category": "backend",
+      "what": "User registration, login, token issuance, and optional OAuth (Google/GitHub) for TaskFlow.",
+      "why": "Secure identity is required before users can create teams, assign tasks, or manage billing.",
+      "when": "Build after the API skeleton. Frontend and billing both require authenticated users.",
+      "connections": "Issues Sanctum tokens consumed by the Frontend App. Billing links Stripe customer IDs to authenticated users.",
+      "implementation": "Implement register/login/logout with Sanctum. Hash passwords with bcrypt. Add OAuth via Socialite if needed. Protect routes with auth:sanctum middleware.",
+      "position": { "x": 320, "y": 200 },
+      "dependencies": [{ "id": 2, "name": "API Layer", "relationshipType": "depends_on" }],
+      "relatedSystems": [
+        { "id": 4, "name": "Frontend App", "relationshipType": "depends_on" },
+        { "id": 5, "name": "Stripe Billing", "relationshipType": "depends_on" }
+      ],
+      "neighborIds": [2, 4, 5],
+      "progress": { "status": "in_progress", "notes": "Sanctum tokens wired; OAuth next." },
+      "samplePrompt": "Implement Laravel Sanctum authentication for TaskFlow: register, login, logout, and GET /me. Return bearer tokens for the Vue SPA. Include validation and consistent JSON error responses."
+    },
+    {
+      "id": 4,
+      "projectId": 0,
+      "blueprintId": 0,
+      "version": 1,
+      "slug": "frontend-app",
+      "name": "Frontend App",
+      "category": "frontend",
+      "what": "Vue 3 SPA for dashboards, task boards, team settings, and billing status.",
+      "why": "Users interact with TaskFlow through a responsive UI that reflects real-time task and subscription state.",
+      "when": "Start once auth and core API endpoints exist. Iterate alongside backend features.",
+      "connections": "Calls the API Layer with bearer tokens. Redirects unauthenticated users to login. Displays billing state from Stripe integration.",
+      "implementation": "Use Vue Router, Pinia for auth state, TanStack Query for API caching, and a component library matching your design tokens. Handle 401 by clearing session.",
+      "position": { "x": 80, "y": 200 },
+      "dependencies": [
+        { "id": 2, "name": "API Layer", "relationshipType": "depends_on" },
+        { "id": 3, "name": "Authentication", "relationshipType": "depends_on" }
+      ],
+      "relatedSystems": [],
+      "neighborIds": [2, 3],
+      "progress": { "status": "not_started", "notes": null },
+      "samplePrompt": "Build a Vue 3 TaskFlow dashboard: login page, task list with filters, and a task detail drawer. Use Pinia for auth token storage and axios interceptors for API calls."
+    },
+    {
+      "id": 5,
+      "projectId": 0,
+      "blueprintId": 0,
+      "version": 1,
+      "slug": "stripe-billing",
+      "name": "Stripe Billing",
+      "category": "backend",
+      "what": "Subscription checkout, webhooks, and plan enforcement for TaskFlow teams.",
+      "why": "Monetization requires reliable payment processing and webhook-driven subscription state.",
+      "when": "After auth is working — checkout needs a logged-in user and persisted customer records.",
+      "connections": "Creates Stripe customers linked to users. Webhooks update subscription rows in PostgreSQL. Frontend shows plan limits based on subscription status.",
+      "implementation": "Use Laravel Cashier or direct Stripe SDK. Implement checkout session endpoint, webhook handler with signature verification, and middleware to gate premium features.",
+      "position": { "x": 320, "y": 320 },
+      "dependencies": [
+        { "id": 2, "name": "API Layer", "relationshipType": "depends_on" },
+        { "id": 3, "name": "Authentication", "relationshipType": "depends_on" }
+      ],
+      "relatedSystems": [],
+      "neighborIds": [2, 3],
+      "progress": { "status": "not_started", "notes": null },
+      "samplePrompt": "Integrate Stripe subscriptions in Laravel for TaskFlow: checkout session endpoint, webhook handler for invoice.paid and customer.subscription.updated, and a subscriptions table synced from webhooks."
+    },
+    {
+      "id": 6,
+      "projectId": 0,
+      "blueprintId": 0,
+      "version": 1,
+      "slug": "email-notifications",
+      "name": "Email Notifications",
+      "category": "infrastructure",
+      "what": "Transactional email for invites, task assignments, and billing receipts.",
+      "why": "Users need timely notifications outside the app to stay engaged and informed.",
+      "when": "After the API can enqueue jobs. Can ship MVP with invite and assignment emails first.",
+      "connections": "Triggered by API events (task assigned, team invite). Uses queue workers. Billing emails may originate from Stripe or your mailer.",
+      "implementation": "Configure Laravel Mail with a provider (Postmark, SES). Create mailable classes and queue them. Add notification preferences per user.",
+      "position": { "x": 440, "y": 320 },
+      "dependencies": [{ "id": 2, "name": "API Layer", "relationshipType": "depends_on" }],
+      "relatedSystems": [],
+      "neighborIds": [2],
+      "progress": { "status": "not_started", "notes": null },
+      "samplePrompt": "Add Laravel queued mailables for TaskFlow: task assignment notification and team invite email. Include Markdown templates and a Mail facade test with Mail::fake()."
+    }
+  ]
+}

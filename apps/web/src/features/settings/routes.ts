@@ -23,6 +23,11 @@ export const settingsRoutes: RouteRecordRaw[] = [
         name: 'settings-appearance',
         component: () => import('@/features/settings/components/SettingsAppearancePage.vue'),
       },
+      {
+        path: 'billing',
+        name: 'settings-billing',
+        component: () => import('@/features/billing/components/SettingsBillingPage.vue'),
+      },
     ],
   },
 ]

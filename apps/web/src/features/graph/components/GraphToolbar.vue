@@ -15,6 +15,10 @@ interface Props {
   categoryFilter: string
   progressFilter: string
   regenerating?: boolean
+  layouting?: boolean
+  layoutSaving?: boolean
+  layoutSaved?: boolean
+  readonly?: boolean
 }
 
 defineProps<Props>()
@@ -23,6 +27,7 @@ const emit = defineEmits<{
   'update:categoryFilter': [value: string]
   'update:progressFilter': [value: string]
   regenerate: []
+  autoLayout: []
 }>()
 
 const { t } = useI18n()
@@ -32,6 +37,7 @@ const progressFilters = [
   { value: 'not_started', label: t('graph.progress.not_started') },
   { value: 'in_progress', label: t('graph.progress.in_progress') },
   { value: 'completed', label: t('graph.progress.completed') },
+  { value: 'deferred', label: t('graph.progress.deferred') },
 ] as const
 </script>
 
@@ -69,6 +75,29 @@ const progressFilters = [
           {{ filter.label }}
         </BaseChip>
         <BaseButton
+          v-if="!readonly"
+          variant="secondary"
+          size="sm"
+          :loading="layouting"
+          @click="emit('autoLayout')"
+        >
+          <BaseIcon name="account_tree" :size="16" />
+          {{ t('graph.autoLayout.action') }}
+        </BaseButton>
+        <span
+          v-if="layoutSaving"
+          class="text-xs text-on-surface-variant"
+        >
+          {{ t('graph.layout.saving') }}
+        </span>
+        <span
+          v-else-if="layoutSaved"
+          class="text-xs text-success"
+        >
+          {{ t('graph.layout.saved') }}
+        </span>
+        <BaseButton
+          v-if="!readonly"
           variant="secondary"
           size="sm"
           class="ml-auto lg:ml-2"

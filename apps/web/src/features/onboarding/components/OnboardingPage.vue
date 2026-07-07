@@ -15,6 +15,8 @@ import BaseSkeleton from '@/shared/components/base/BaseSkeleton.vue'
 import ErrorState from '@/shared/components/composite/ErrorState.vue'
 import { useModalStore } from '@/shared/stores/useModalStore'
 import { useAuthStore } from '@/features/auth'
+import { projectsApi } from '@/features/projects'
+import TemplateGallery from '@/features/templates/components/TemplateGallery.vue'
 import type { OnboardingStep } from '@/shared/types/onboarding'
 import { ApiError } from '@/shared/types/api'
 
@@ -32,6 +34,7 @@ const frontendStack = ref('')
 const backendStack = ref('')
 const databaseStack = ref('')
 const optionalFeatures = ref<string[]>([])
+const selectedTemplate = ref('')
 const error = ref('')
 
 const stepIndex = ref(0)
@@ -145,6 +148,20 @@ const completeMutation = useMutation({
   },
 })
 
+const templateMutation = useMutation({
+  mutationFn: (payload: { template: string; name?: string }) => projectsApi.createProjectFromTemplate(payload),
+  onSuccess: (result) => {
+    auth.setOnboardingStatus('completed')
+    router.push({
+      name: 'onboarding-generating',
+      query: {
+        blueprintId: String(result.blueprint.id),
+        projectId: String(result.project.id),
+      },
+    })
+  },
+})
+
 function stepPayload(step: OnboardingStep): Record<string, unknown> {
   switch (step) {
     case 'basics':
@@ -189,6 +206,15 @@ function toggleFeature(value: string): void {
     : [...optionalFeatures.value, value]
 }
 
+function useTemplate(): void {
+  if (!selectedTemplate.value) return
+  error.value = ''
+  templateMutation.mutate({
+    template: selectedTemplate.value,
+    name: name.value.trim() || undefined,
+  })
+}
+
 function openResetModal(): void {
   modalStore.open('resetOnboarding', {
     onConfirm: async () => {
@@ -199,7 +225,9 @@ function openResetModal(): void {
   })
 }
 
-const isBusy = computed(() => saveStepMutation.isPending.value || completeMutation.isPending.value)
+const isBusy = computed(
+  () => saveStepMutation.isPending.value || completeMutation.isPending.value || templateMutation.isPending.value,
+)
 </script>
 
 <template>
@@ -234,22 +262,42 @@ const isBusy = computed(() => saveStepMutation.isPending.value || completeMutati
         <Transition name="step" mode="out-in">
           <div :key="currentStep">
             <!-- Basics -->
-            <div v-if="currentStep === 'basics'" class="flex flex-col gap-5">
-              <BaseInput
-                id="project-name"
-                v-model="name"
-                :label="t('onboarding.basics.name')"
-                :placeholder="t('onboarding.basics.namePlaceholder')"
-                required
-              />
-              <BaseTextarea
-                id="project-description"
-                v-model="description"
-                :label="t('onboarding.basics.description')"
-                :placeholder="t('onboarding.basics.descriptionPlaceholder')"
-                :rows="5"
-                required
-              />
+            <div v-if="currentStep === 'basics'" class="flex flex-col gap-6">
+              <div>
+                <h3 class="text-section-title mb-1">{{ t('templates.title') }}</h3>
+                <p class="text-body m-0 mb-4 text-sm text-on-surface-variant">{{ t('templates.subtitle') }}</p>
+                <TemplateGallery :selected-slug="selectedTemplate" @select="selectedTemplate = $event" />
+                <BaseButton
+                  class="mt-4"
+                  variant="secondary"
+                  :disabled="!selectedTemplate"
+                  :loading="templateMutation.isPending.value"
+                  @click="useTemplate"
+                >
+                  {{ templateMutation.isPending.value ? t('templates.creating') : t('templates.useTemplate') }}
+                </BaseButton>
+              </div>
+
+              <div class="border-t border-outline-variant pt-6">
+                <p class="text-body m-0 mb-4 text-sm font-medium text-on-surface">{{ t('onboarding.basics.manualSetup') }}</p>
+                <div class="flex flex-col gap-5">
+                  <BaseInput
+                    id="project-name"
+                    v-model="name"
+                    :label="t('onboarding.basics.name')"
+                    :placeholder="t('onboarding.basics.namePlaceholder')"
+                    required
+                  />
+                  <BaseTextarea
+                    id="project-description"
+                    v-model="description"
+                    :label="t('onboarding.basics.description')"
+                    :placeholder="t('onboarding.basics.descriptionPlaceholder')"
+                    :rows="5"
+                    required
+                  />
+                </div>
+              </div>
             </div>
 
             <!-- Stacks -->

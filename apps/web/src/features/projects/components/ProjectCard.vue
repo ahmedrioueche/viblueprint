@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useStackLabels } from '@/features/projects/useStackLabels'
 import { useProjectGraph } from '@/features/projects/useProjectGraph'
 import BaseIcon from '@/shared/components/base/BaseIcon.vue'
+import ProgressRing from '@/shared/components/composite/ProgressRing.vue'
 import StackChip from '@/shared/components/composite/StackChip.vue'
 import StatusBadge from '@/shared/components/composite/StatusBadge.vue'
 import type { Project } from '@/shared/types/project'
@@ -57,16 +58,19 @@ function open(): void {
 
     <p class="mt-2 mb-4 line-clamp-2 flex-1 text-sm text-on-surface-variant">{{ project.description }}</p>
 
-    <div v-if="showProgress" class="mb-4">
-      <div class="mb-1.5 flex items-center justify-between text-xs text-on-surface-variant">
-        <span>{{ t('project.overview.progress') }}</span>
-        <span class="font-semibold text-on-surface">{{ progressPercent }}%</span>
-      </div>
-      <div class="h-1.5 overflow-hidden rounded-full bg-surface-container-highest">
-        <div
-          class="h-full rounded-full bg-gradient-to-r from-primary to-primary-container transition-[width] duration-500"
-          :style="{ width: `${progressPercent}%` }"
-        />
+    <div v-if="showProgress" class="mb-4 flex items-center gap-3">
+      <ProgressRing :value="completedSystems" :max="totalSystems" class="size-12 shrink-0" />
+      <div class="min-w-0 flex-1">
+        <div class="mb-1.5 flex items-center justify-between text-xs text-on-surface-variant">
+          <span>{{ t('project.overview.progress') }}</span>
+          <span class="font-semibold text-on-surface">{{ progressPercent }}%</span>
+        </div>
+        <div class="h-1.5 overflow-hidden rounded-full bg-surface-container-highest">
+          <div
+            class="h-full rounded-full bg-gradient-to-r from-primary to-primary-container transition-[width] duration-500"
+            :style="{ width: `${progressPercent}%` }"
+          />
+        </div>
       </div>
     </div>
 

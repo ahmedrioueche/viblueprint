@@ -28,4 +28,5 @@ return [
             'label' => 'Extends',
         ],
     ],
+    'positions_saved' => 'Graph layout saved.',
 ];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Prompt\Actions;
 
 use App\Domain\Blueprint\Models\System;
+use App\Domain\Prompt\Enums\ImplementationPath;
 use App\Domain\Prompt\Models\GeneratedPrompt;
 use App\Domain\Prompt\Services\PromptGeneratorService;
 use App\Models\User;
@@ -18,8 +19,8 @@ final class RequestPromptGenerationAction
         private readonly PromptGeneratorService $promptGenerator,
     ) {}
 
-    public function __invoke(User $user, System $system): GeneratedPrompt
+    public function __invoke(User $user, System $system, ImplementationPath $path = ImplementationPath::Mvp): GeneratedPrompt
     {
-        return $this->promptGenerator->generate($user, $system);
+        return $this->promptGenerator->generate($user, $system, $path);
     }
 }

@@ -12,6 +12,8 @@ const projectId = computed(() => Number(route.params.id))
 const items = [
   { name: 'project-settings-general', icon: 'info', label: 'project.settings.general' },
   { name: 'project-settings-stack', icon: 'layers', label: 'project.settings.techStack' },
+  { name: 'project-settings-repository', icon: 'code', label: 'project.settings.repository' },
+  { name: 'project-settings-sharing', icon: 'share', label: 'project.settings.sharing' },
   { name: 'project-settings-danger', icon: 'warning', label: 'project.settings.dangerZone' },
 ] as const
 </script>

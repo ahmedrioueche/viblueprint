@@ -8,4 +8,5 @@ export interface BlueprintStatusResource {
   statusMessage: string | null
   generatedAt: string | null
   createdAt: string
+  isReference?: boolean
 }

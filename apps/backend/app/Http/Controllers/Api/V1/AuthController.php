@@ -6,14 +6,18 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\User\Actions\LoginAction;
 use App\Domain\User\Actions\RegisterUserAction;
+use App\Domain\User\Actions\RequestPasswordResetAction;
+use App\Domain\User\Actions\ResetPasswordAction;
 use App\Domain\User\Actions\ResendVerificationEmailAction;
 use App\Domain\User\Actions\RevokeTokensAction;
 use App\Domain\User\Actions\VerifyEmailAction;
 use App\Domain\User\DataTransferObjects\LoginData;
 use App\Domain\User\DataTransferObjects\RegisterUserData;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Resources\AuthTokenResource;
 use App\Http\Resources\MessageResource;
 use App\Http\Resources\UserResource;
@@ -46,6 +50,32 @@ final class AuthController extends Controller
         ));
 
         return (new AuthTokenResource($result))->response();
+    }
+
+    public function forgotPassword(
+        ForgotPasswordRequest $request,
+        RequestPasswordResetAction $requestPasswordReset,
+    ): JsonResponse {
+        $requestPasswordReset($request->string('email')->toString());
+
+        return (new MessageResource([
+            'message' => __('auth.password_reset_link_sent'),
+        ]))->response();
+    }
+
+    public function resetPassword(
+        ResetPasswordRequest $request,
+        ResetPasswordAction $resetPassword,
+    ): JsonResponse {
+        $resetPassword(
+            $request->string('email')->toString(),
+            $request->string('token')->toString(),
+            $request->string('password')->toString(),
+        );
+
+        return (new MessageResource([
+            'message' => __('auth.password_reset_success'),
+        ]))->response();
     }
 
     public function logout(Request $request, RevokeTokensAction $revokeTokens): JsonResponse

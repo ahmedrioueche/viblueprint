@@ -1,0 +1,14 @@
+{
+  "banner": {
+    "title": "Sample blueprint — read only",
+    "subtitle": "Explore a TaskFlow SaaS architecture. Sign up to generate your own.",
+    "cta": "Create your blueprint",
+    "login": "Log in"
+  },
+  "panel": {
+    "samplePrompt": "Sample build prompt",
+    "samplePromptHint": "This is an example prompt you could generate for this system after signing up.",
+    "readOnlyNotice": "Progress tracking, prompt generation, and export are available after you create an account."
+  },
+  "authLink": "Explore sample blueprint"
+}

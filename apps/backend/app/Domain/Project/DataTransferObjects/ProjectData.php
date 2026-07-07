@@ -20,5 +20,6 @@ final readonly class ProjectData
         public BackendStack $backendStack,
         public DatabaseStack $databaseStack,
         public array $optionalFeatures = [],
+        public ?string $templateSlug = null,
     ) {}
 }

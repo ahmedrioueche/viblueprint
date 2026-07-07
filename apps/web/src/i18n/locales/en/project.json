@@ -23,7 +23,17 @@
     "upNext": "Up next:",
     "allComplete": "All systems complete — great work!",
     "notReady": "Architecture is still being generated.",
-    "failed": "Blueprint generation failed. Try regenerating."
+    "failed": "Blueprint generation failed. Try regenerating.",
+    "blockedBy": "Complete {system} first.",
+    "export": "Export",
+    "exportMarkdown": "Markdown",
+    "exportJson": "JSON",
+    "exportZip": "ZIP bundle",
+    "exporting": "Exporting…",
+    "exportTitle": "Export blueprint",
+    "exportSubtitle": "Markdown is free. JSON and ZIP require Pro.",
+    "copyNextPrompt": "Copy next prompt",
+    "aiReview": "AI architecture review"
   },
   "systems": {
     "subtitle": "Systems in this architecture and their progress.",
@@ -42,11 +52,34 @@
     "generatedAt": "Generated {date}",
     "empty": "No blueprints yet.",
     "openGraph": "Open",
+    "comparePrevious": "Compare to v{version}",
+    "compareLatest": "Compare to latest",
+    "reference": "Reference",
+    "markReference": "Mark as reference",
     "statuses": {
       "pending": "Pending",
       "processing": "Processing",
       "completed": "Completed",
       "failed": "Failed"
+    },
+    "diff": {
+      "title": "Blueprint comparison",
+      "subtitle": "Changes from v{from} to v{to}",
+      "back": "Back to versions",
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed",
+      "unchanged": "Unchanged",
+      "none": "No systems in this category.",
+      "fields": {
+        "name": "Name",
+        "category": "Category",
+        "what": "What",
+        "why": "Why",
+        "when": "When",
+        "connections": "Connections",
+        "implementation": "Implementation"
+      }
     }
   },
   "settings": {
@@ -55,6 +88,10 @@
     "generalDescription": "Name and description shown across the workspace.",
     "techStack": "Tech stack",
     "techStackDescription": "Core stacks and optional features for this project.",
+    "repository": "GitHub",
+    "repositoryDescription": "Link a repository and overlay code heuristics on the graph.",
+    "sharing": "Sharing",
+    "sharingDescription": "Create read-only links for cofounders and reviewers.",
     "details": "Project details",
     "save": "Save changes",
     "saved": "Changes saved",

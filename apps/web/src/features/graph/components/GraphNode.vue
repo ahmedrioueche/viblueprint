@@ -3,12 +3,13 @@ import { computed } from 'vue'
 import { Handle, Position } from '@vue-flow/core'
 import { useI18n } from 'vue-i18n'
 import BaseIcon from '@/shared/components/base/BaseIcon.vue'
-import { progressStyles } from '@/features/graph/constants'
+import { progressStyles, repoStatusStyles } from '@/features/graph/constants'
 
 interface NodeData {
   label: string
   category: string
   progress: string
+  repoStatus?: string | null
   color: string
   icon: string
   selected?: boolean
@@ -23,6 +24,9 @@ const props = defineProps<Props>()
 const { t } = useI18n()
 
 const progressClass = computed(() => progressStyles[props.data.progress] ?? progressStyles.not_started)
+const repoStatusClass = computed(() =>
+  props.data.repoStatus ? repoStatusStyles[props.data.repoStatus]?.badge : null,
+)
 </script>
 
 <template>
@@ -59,8 +63,17 @@ const progressClass = computed(() => progressStyles[props.data.progress] ?? prog
     </div>
 
     <div class="truncate text-sm font-semibold text-on-surface">{{ data.label }}</div>
-    <div class="mt-1.5 text-xs font-medium capitalize" :class="progressClass.label">
-      {{ t(`graph.progress.${data.progress}`) }}
+    <div class="mt-1.5 flex flex-wrap items-center gap-2">
+      <span class="text-xs font-medium capitalize" :class="progressClass.label">
+        {{ t(`graph.progress.${data.progress}`) }}
+      </span>
+      <span
+        v-if="data.repoStatus"
+        class="rounded-full px-2 py-0.5 text-[0.625rem] font-semibold"
+        :class="repoStatusClass"
+      >
+        {{ t(`github.repoStatus.${data.repoStatus}`) }}
+      </span>
     </div>
   </div>
 </template>

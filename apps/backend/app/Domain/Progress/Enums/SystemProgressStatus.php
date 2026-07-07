@@ -9,4 +9,5 @@ enum SystemProgressStatus: string
     case NotStarted = 'not_started';
     case InProgress = 'in_progress';
     case Completed = 'completed';
+    case Deferred = 'deferred';
 }

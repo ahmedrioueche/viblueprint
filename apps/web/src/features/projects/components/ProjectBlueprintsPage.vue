@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { projectsApi } from '@/features/projects'
 import { activeProjectKey } from '@/features/projects/context'
+import type { ProjectExportFormat } from '@/shared/types/buildPlan'
 import PageHeader from '@/shared/components/composite/PageHeader.vue'
 import StatusBadge from '@/shared/components/composite/StatusBadge.vue'
 import BaseBadge from '@/shared/components/base/BaseBadge.vue'
@@ -48,12 +49,28 @@ function handleRegenerate(): void {
     },
   })
 }
+
+const exportMutation = useMutation({
+  mutationFn: (format: ProjectExportFormat) => projectsApi.exportProject(projectId.value, format),
+})
+
+const referenceMutation = useMutation({
+  mutationFn: (blueprintId: number) => projectsApi.setBlueprintReference(blueprintId),
+  onSuccess: () => blueprintsQuery.refetch(),
+})
 </script>
 
 <template>
   <div class="flex h-full flex-col overflow-auto px-8 py-8">
     <PageHeader :title="t('nav.blueprints')" :subtitle="t('project.blueprints.subtitle')">
       <template #actions>
+        <BaseButton
+          variant="secondary"
+          :loading="exportMutation.isPending.value"
+          @click="exportMutation.mutate('zip')"
+        >
+          {{ t('project.overview.exportZip') }}
+        </BaseButton>
         <BaseButton variant="primary" :loading="regenerateMutation.isPending.value" @click="handleRegenerate">
           {{ t('graph.regenerate.action') }}
         </BaseButton>
@@ -79,19 +96,59 @@ function handleRegenerate(): void {
               {{ t('project.overview.version', { version: blueprint.version }) }}
             </span>
             <BaseBadge v-if="index === 0" variant="primary">{{ t('project.blueprints.current') }}</BaseBadge>
+            <BaseBadge v-if="blueprint.isReference" variant="neutral">{{ t('project.blueprints.reference') }}</BaseBadge>
             <StatusBadge
               :status="blueprint.status"
               :label="t(`project.blueprints.statuses.${blueprint.status}`)"
             />
           </div>
-          <BaseButton
-            v-if="blueprint.status === 'completed'"
-            variant="secondary"
-            size="sm"
-            @click="router.push({ name: 'project-graph', params: { id: projectId } })"
-          >
-            {{ t('project.blueprints.openGraph') }}
-          </BaseButton>
+          <div class="flex flex-wrap gap-2">
+            <BaseButton
+              v-if="blueprint.status === 'completed' && index < blueprints.length - 1"
+              variant="secondary"
+              size="sm"
+              @click="
+                router.push({
+                  name: 'project-blueprints-compare',
+                  params: { id: projectId },
+                  query: { from: blueprints[index + 1]?.id, to: blueprint.id },
+                })
+              "
+            >
+              {{ t('project.blueprints.comparePrevious', { version: blueprints[index + 1]?.version }) }}
+            </BaseButton>
+            <BaseButton
+              v-if="blueprint.status === 'completed' && index > 0"
+              variant="secondary"
+              size="sm"
+              @click="
+                router.push({
+                  name: 'project-blueprints-compare',
+                  params: { id: projectId },
+                  query: { from: blueprint.id, to: blueprints[0]?.id },
+                })
+              "
+            >
+              {{ t('project.blueprints.compareLatest') }}
+            </BaseButton>
+            <BaseButton
+              v-if="blueprint.status === 'completed' && !blueprint.isReference"
+              variant="secondary"
+              size="sm"
+              :loading="referenceMutation.isPending.value"
+              @click="referenceMutation.mutate(blueprint.id)"
+            >
+              {{ t('project.blueprints.markReference') }}
+            </BaseButton>
+            <BaseButton
+              v-if="blueprint.status === 'completed'"
+              variant="secondary"
+              size="sm"
+              @click="router.push({ name: 'project-graph', params: { id: projectId } })"
+            >
+              {{ t('project.blueprints.openGraph') }}
+            </BaseButton>
+          </div>
         </div>
         <p class="m-0 text-sm text-on-surface-variant">
           {{ t('project.blueprints.generatedAt', { date: formatDateTime(blueprint.generatedAt ?? blueprint.createdAt) }) }}

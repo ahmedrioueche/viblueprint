@@ -14,7 +14,8 @@
     "name": "Project name",
     "namePlaceholder": "e.g. Acme Store",
     "description": "What are you building?",
-    "descriptionPlaceholder": "Describe your app in a few sentences — its purpose, key features, and who it's for."
+    "descriptionPlaceholder": "Describe your app in a few sentences — its purpose, key features, and who it's for.",
+    "manualSetup": "Or configure manually"
   },
   "stacks": {
     "title": "Choose your stack",

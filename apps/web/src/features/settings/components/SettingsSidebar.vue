@@ -8,6 +8,7 @@ const items = [
   { name: 'settings-profile', icon: 'person', label: 'nav.profile' },
   { name: 'settings-security', icon: 'lock', label: 'nav.security' },
   { name: 'settings-appearance', icon: 'palette', label: 'nav.appearance' },
+  { name: 'settings-billing', icon: 'payments', label: 'nav.billing' },
 ] as const
 </script>
 

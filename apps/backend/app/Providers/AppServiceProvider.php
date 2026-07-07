@@ -10,6 +10,7 @@ use App\Domain\Project\Models\Project;
 use App\Domain\Project\Policies\ProjectPolicy;
 use App\Domain\Prompt\Models\GeneratedPrompt;
 use App\Domain\Prompt\Policies\GeneratedPromptPolicy;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -75,6 +76,15 @@ class AppServiceProvider extends ServiceProvider
                 'hash' => sha1($notifiable->getEmailForVerification()),
                 'expires' => $query['expires'] ?? '',
                 'signature' => $query['signature'] ?? '',
+            ]);
+        });
+
+        ResetPassword::createUrlUsing(function (object $notifiable, string $token): string {
+            $frontendUrl = rtrim((string) config('app.frontend_url'), '/');
+
+            return $frontendUrl.'/reset-password?'.http_build_query([
+                'token' => $token,
+                'email' => $notifiable->getEmailForPasswordReset(),
             ]);
         });
     }

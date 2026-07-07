@@ -16,6 +16,7 @@ final class DashboardResource extends ApiResource
         return [
             'status' => $this->resource['status'],
             'userId' => $this->resource['userId'],
+            'projectHealth' => $this->resource['projectHealth'] ?? [],
         ];
     }
 }

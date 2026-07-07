@@ -1,0 +1,30 @@
+{
+  "title": "GitHub repository",
+  "description": "Link a repository to compare your blueprint against what exists in code.",
+  "connect": "Connect GitHub",
+  "connectHint": "Authorize read-only repository access to list and scan repos.",
+  "connected": "GitHub connected",
+  "selectRepo": "Select repository",
+  "linkRepo": "Link repository",
+  "linking": "Linking…",
+  "sync": "Resync",
+  "syncing": "Syncing…",
+  "unlink": "Unlink repository",
+  "linkedRepo": "Linked repository",
+  "lastSynced": "Last synced {date}",
+  "syncStatus": {
+    "pending": "Pending sync",
+    "syncing": "Syncing…",
+    "completed": "Sync complete",
+    "failed": "Sync failed"
+  },
+  "overlayHint": "Graph nodes show repo heuristics: likely done, in progress, or not found in code.",
+  "repoStatus": {
+    "likely_done": "Likely in repo",
+    "in_progress": "Partial matches",
+    "not_started": "Not detected"
+  },
+  "emptyRepos": "No repositories found on your GitHub account.",
+  "oauthConnected": "GitHub authorized. Pick a repository below.",
+  "oauthFailed": "GitHub authorization failed. Try again."
+}

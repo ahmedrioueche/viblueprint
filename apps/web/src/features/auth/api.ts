@@ -35,3 +35,20 @@ export type OAuthProvider = 'google' | 'github'
 export function redirectToOAuth(provider: OAuthProvider): void {
   window.location.assign(config.oauth[provider])
 }
+
+export function forgotPassword(email: string): Promise<{ message: string }> {
+  return apiRequest<{ message: string }>('post', '/auth/forgot-password', { email })
+}
+
+export function resetPassword(payload: {
+  email: string
+  token: string
+  password: string
+  passwordConfirmation: string
+}): Promise<{ message: string }> {
+  return apiRequest<{ message: string }>('post', '/auth/reset-password', payload)
+}
+
+export function resendVerificationEmail(): Promise<{ message: string }> {
+  return apiRequest<{ message: string }>('post', '/auth/email/resend')
+}

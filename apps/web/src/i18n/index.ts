@@ -8,6 +8,12 @@ import settings from '@/i18n/locales/en/settings.json'
 import projects from '@/i18n/locales/en/projects.json'
 import project from '@/i18n/locales/en/project.json'
 import graph from '@/i18n/locales/en/graph.json'
+import demo from '@/i18n/locales/en/demo.json'
+import templates from '@/i18n/locales/en/templates.json'
+import health from '@/i18n/locales/en/health.json'
+import github from '@/i18n/locales/en/github.json'
+import share from '@/i18n/locales/en/share.json'
+import billing from '@/i18n/locales/en/billing.json'
 import systems from '@/i18n/locales/en/systems.json'
 
 export const i18n = createI18n({
@@ -25,7 +31,13 @@ export const i18n = createI18n({
       projects,
       project,
       graph,
+      demo,
+      templates,
+      health,
+      github,
       systems,
+      share,
+      billing,
     },
   },
 })
