@@ -304,7 +304,7 @@ const isBusy = computed(
             <div v-else-if="currentStep === 'stacks'" class="flex flex-col gap-6">
               <div>
                 <p class="mb-3 text-sm font-medium text-on-surface">{{ t('onboarding.stacks.frontend') }}</p>
-                <div class="grid gap-3 sm:grid-cols-2">
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   <SelectableCard
                     v-for="option in stacksQuery.data.value?.frontend ?? []"
                     :key="option.value"
@@ -317,7 +317,7 @@ const isBusy = computed(
               </div>
               <div>
                 <p class="mb-3 text-sm font-medium text-on-surface">{{ t('onboarding.stacks.backend') }}</p>
-                <div class="grid gap-3 sm:grid-cols-3">
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   <SelectableCard
                     v-for="option in stacksQuery.data.value?.backend ?? []"
                     :key="option.value"
@@ -330,7 +330,7 @@ const isBusy = computed(
               </div>
               <div>
                 <p class="mb-3 text-sm font-medium text-on-surface">{{ t('onboarding.stacks.database') }}</p>
-                <div class="grid gap-3 sm:grid-cols-2">
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   <SelectableCard
                     v-for="option in stacksQuery.data.value?.database ?? []"
                     :key="option.value"

@@ -2,11 +2,47 @@
 
 return [
 
-    'frontend' => ['react', 'vue'],
+    'frontend' => [
+        'react',
+        'vue',
+        'angular',
+        'svelte',
+        'nextjs',
+        'nuxt',
+        'remix',
+        'solid',
+        'astro',
+        'qwik',
+    ],
 
-    'backend' => ['node', 'nestjs', 'laravel'],
+    'backend' => [
+        'node',
+        'express',
+        'nestjs',
+        'laravel',
+        'django',
+        'fastapi',
+        'flask',
+        'rails',
+        'spring_boot',
+        'go',
+        'dotnet',
+        'phoenix',
+    ],
 
-    'database' => ['postgresql', 'mysql'],
+    'database' => [
+        'postgresql',
+        'mysql',
+        'mariadb',
+        'sqlite',
+        'mongodb',
+        'redis',
+        'supabase',
+        'firebase',
+        'dynamodb',
+        'cockroachdb',
+        'planetscale',
+    ],
 
     'optional_features' => [
         'authentication',

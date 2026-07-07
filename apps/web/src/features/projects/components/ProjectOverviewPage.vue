@@ -239,6 +239,72 @@ function continueBuilding(): void {
           <p v-else-if="graphGenerating" class="text-body m-0">{{ t('project.overview.notReady') }}</p>
           <p v-else class="text-body m-0 text-danger">{{ t('project.overview.failed') }}</p>
         </SectionCard>
+
+        <SectionCard :title="t('health.title')">
+          <BaseSkeleton v-if="healthQuery.isLoading.value" :lines="3" />
+          <ErrorState
+            v-else-if="healthQuery.isError.value"
+            :title="t('common.retry')"
+            @retry="healthQuery.refetch()"
+          />
+          <div v-else-if="health" class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-8">
+            <div class="flex shrink-0 items-center gap-4">
+              <ProgressRing :value="health.score" :max="100" />
+              <div>
+                <p class="text-section-title m-0">{{ health.score }}/100</p>
+                <p class="text-body m-0 text-sm text-on-surface-variant">
+                  {{ t(`health.grade.${health.grade}`) }}
+                </p>
+              </div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <ul v-if="issues.length" class="m-0 flex list-none flex-col gap-2 p-0">
+                <li
+                  v-for="issue in issues"
+                  :key="issue.code + (issue.systemId ?? '')"
+                  class="rounded-lg border border-outline-variant bg-surface-container-high px-3 py-2 text-sm"
+                >
+                  <span
+                    class="mr-2 inline-block rounded px-1.5 py-0.5 text-[0.6875rem] font-semibold uppercase"
+                    :class="{
+                      'bg-danger/15 text-danger': issue.severity === 'high',
+                      'bg-warning/15 text-warning': issue.severity === 'medium',
+                      'bg-surface-container text-on-surface-variant': issue.severity === 'low',
+                    }"
+                  >
+                    {{ issue.severity }}
+                  </span>
+                  {{ issue.message }}
+                  <BaseButton
+                    v-if="issue.systemId"
+                    variant="secondary"
+                    size="sm"
+                    class="ml-2 mt-2"
+                    @click="router.push({ name: 'project-system-detail', params: { id: projectId, systemId: issue.systemId } })"
+                  >
+                    {{ t('health.viewSystem') }}
+                  </BaseButton>
+                </li>
+              </ul>
+              <p v-else class="text-body m-0 text-sm text-success">{{ t('health.noIssues') }}</p>
+              <BaseButton
+                variant="secondary"
+                size="sm"
+                class="mt-4"
+                :loading="reviewMutation.isPending.value"
+                @click="reviewMutation.mutate()"
+              >
+                {{ t('project.overview.aiReview') }}
+              </BaseButton>
+              <div v-if="reviewMutation.data.value" class="mt-4 rounded-lg border border-outline-variant bg-surface-container-high p-4 text-sm">
+                <p class="m-0 font-medium text-on-surface">{{ reviewMutation.data.value.summary }}</p>
+                <ul v-if="reviewMutation.data.value.recommendations.length" class="mt-3 mb-0 pl-4">
+                  <li v-for="item in reviewMutation.data.value.recommendations" :key="item">{{ item }}</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </SectionCard>
       </div>
 
       <div class="flex flex-col gap-6">
@@ -259,69 +325,6 @@ function continueBuilding(): void {
               />
             </div>
             <p v-else class="text-body m-0">{{ t('project.overview.noFeatures') }}</p>
-          </div>
-        </SectionCard>
-
-        <SectionCard :title="t('health.title')">
-          <BaseSkeleton v-if="healthQuery.isLoading.value" :lines="3" />
-          <ErrorState
-            v-else-if="healthQuery.isError.value"
-            :title="t('common.retry')"
-            @retry="healthQuery.refetch()"
-          />
-          <div v-else-if="health" class="flex flex-col gap-4">
-            <div class="flex items-center gap-4">
-              <ProgressRing :value="health.score" :max="100" />
-              <div>
-                <p class="text-section-title m-0">{{ health.score }}/100</p>
-                <p class="text-body m-0 text-sm text-on-surface-variant">
-                  {{ t(`health.grade.${health.grade}`) }}
-                </p>
-              </div>
-            </div>
-            <ul v-if="issues.length" class="m-0 flex list-none flex-col gap-2 p-0">
-              <li
-                v-for="issue in issues"
-                :key="issue.code + (issue.systemId ?? '')"
-                class="rounded-lg border border-outline-variant bg-surface-container-high px-3 py-2 text-sm"
-              >
-                <span
-                  class="mr-2 inline-block rounded px-1.5 py-0.5 text-[0.6875rem] font-semibold uppercase"
-                  :class="{
-                    'bg-danger/15 text-danger': issue.severity === 'high',
-                    'bg-warning/15 text-warning': issue.severity === 'medium',
-                    'bg-surface-container text-on-surface-variant': issue.severity === 'low',
-                  }"
-                >
-                  {{ issue.severity }}
-                </span>
-                {{ issue.message }}
-                <BaseButton
-                  v-if="issue.systemId"
-                  variant="secondary"
-                  size="sm"
-                  class="ml-2 mt-2"
-                  @click="router.push({ name: 'project-system-detail', params: { id: projectId, systemId: issue.systemId } })"
-                >
-                  {{ t('health.viewSystem') }}
-                </BaseButton>
-              </li>
-            </ul>
-            <p v-else class="text-body m-0 text-sm text-success">{{ t('health.noIssues') }}</p>
-            <BaseButton
-              variant="secondary"
-              size="sm"
-              :loading="reviewMutation.isPending.value"
-              @click="reviewMutation.mutate()"
-            >
-              {{ t('project.overview.aiReview') }}
-            </BaseButton>
-            <div v-if="reviewMutation.data.value" class="rounded-lg border border-outline-variant bg-surface-container-high p-4 text-sm">
-              <p class="m-0 font-medium text-on-surface">{{ reviewMutation.data.value.summary }}</p>
-              <ul v-if="reviewMutation.data.value.recommendations.length" class="mt-3 mb-0 pl-4">
-                <li v-for="item in reviewMutation.data.value.recommendations" :key="item">{{ item }}</li>
-              </ul>
-            </div>
           </div>
         </SectionCard>
 

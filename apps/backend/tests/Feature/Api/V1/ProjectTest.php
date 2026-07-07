@@ -133,7 +133,7 @@ final class ProjectTest extends TestCase
             ->postJson('/api/v1/projects', [
                 'name' => 'Test',
                 'description' => 'Test',
-                'frontendStack' => 'angular',
+                'frontendStack' => 'invalid_stack',
                 'backendStack' => 'laravel',
                 'databaseStack' => 'postgresql',
             ])
